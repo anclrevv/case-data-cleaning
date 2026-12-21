@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": [
+    "src",
+    "worker.ts",
+    "rollback/**/*.ts",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "playwright.worker.config.ts",
+    "playwright.worker-session.config.ts",
+    "playwright.auth-rpc.config.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "integration/**/*.ts",
+    "e2e/**/*.ts",
+    "worker-e2e/**/*.ts",
+    "worker-session-e2e/**/*.ts",
+    "auth-rpc-e2e/**/*.ts"
+  ]
+}

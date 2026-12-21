@@ -1,0 +1,35 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:auth:migrations
+      - run: npm run test:local-auth-rpc
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm run test:java
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npm run deploy:dry-run
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:demo
+      - run: npm run test:e2e
+      - run: npm run test:worker-boundary
+      - run: npm run test:worker-session
+      - run: npm run test:auth-rpc-e2e

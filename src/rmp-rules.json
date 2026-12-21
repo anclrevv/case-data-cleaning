@@ -1,0 +1,2320 @@
+{
+  "sourceSha256": "a3d7b1478fe5dd8b2c422c17389e6758df0d2c38a3f5e715f170ac51b7fc156c",
+  "version": "rapidminer-v2.0.0",
+  "operators": [
+    {
+      "order": 1,
+      "name": "01 - Read xlsx",
+      "class": "read_excel",
+      "activated": true,
+      "compatibility": "10.3.001",
+      "parameters": {
+        "excel_file": "[已遮蔽本機路徑]",
+        "sheet_selection": "sheet number",
+        "sheet_number": "1",
+        "imported_cell_range": "A1",
+        "encoding": "SYSTEM",
+        "use_header_row": "true",
+        "header_row": "1",
+        "first_row_as_names": "true",
+        "date_format": "",
+        "time_zone": "Asia/Taipei",
+        "locale": "English (United States)",
+        "read_all_values_as_polynominal": "true",
+        "read_not_matching_values_as_missings": "false"
+      },
+      "lists": {
+        "annotations": [],
+        "data_set_meta_data_information": [
+          {
+            "key": "0",
+            "value": "個案姓名.true.polynominal.attribute"
+          },
+          {
+            "key": "1",
+            "value": "性別.true.polynominal.attribute"
+          },
+          {
+            "key": "2",
+            "value": "區別.true.polynominal.attribute"
+          },
+          {
+            "key": "3",
+            "value": "里別.true.polynominal.attribute"
+          },
+          {
+            "key": "4",
+            "value": "身分證字號.true.polynominal.attribute"
+          },
+          {
+            "key": "5",
+            "value": "出生日期.true.integer.attribute"
+          },
+          {
+            "key": "6",
+            "value": "連絡電話.true.polynominal.attribute"
+          },
+          {
+            "key": "7",
+            "value": "手機.true.polynominal.attribute"
+          },
+          {
+            "key": "8",
+            "value": "居住地址.true.polynominal.attribute"
+          },
+          {
+            "key": "9",
+            "value": "戶籍地址.true.polynominal.attribute"
+          },
+          {
+            "key": "10",
+            "value": "聯絡人.true.polynominal.attribute"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "from_op": "01 - Read xlsx",
+          "from_port": "output",
+          "to_op": "02 - 建立清洗欄位副本",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "name": "02 - 建立清洗欄位副本",
+      "class": "generate_attributes",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "keep_all": "true"
+      },
+      "lists": {
+        "function_descriptions": [
+          {
+            "key": "Clean_個案姓名",
+            "value": "[個案姓名]"
+          },
+          {
+            "key": "Clean_性別",
+            "value": "[性別]"
+          },
+          {
+            "key": "Clean_區別",
+            "value": "[區別]"
+          },
+          {
+            "key": "Clean_里別",
+            "value": "[里別]"
+          },
+          {
+            "key": "Clean_身分證字號",
+            "value": "[身分證字號]"
+          },
+          {
+            "key": "Clean_出生日期",
+            "value": "[出生日期]"
+          },
+          {
+            "key": "Clean_連絡電話",
+            "value": "[連絡電話]"
+          },
+          {
+            "key": "Clean_手機",
+            "value": "[手機]"
+          },
+          {
+            "key": "Clean_居住地址",
+            "value": "[居住地址]"
+          },
+          {
+            "key": "Clean_戶籍地址",
+            "value": "[戶籍地址]"
+          },
+          {
+            "key": "Extracted_聯絡人姓名",
+            "value": "[聯絡人]"
+          },
+          {
+            "key": "Extracted_聯絡人電話",
+            "value": "[聯絡人]"
+          }
+        ]
+      },
+      "inputs": [
+        {
+          "from_op": "01 - Read xlsx",
+          "from_port": "output",
+          "to_op": "02 - 建立清洗欄位副本",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "02 - 建立清洗欄位副本",
+          "from_port": "example set output",
+          "to_op": "03 - 清除換行與 Tab",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "name": "03 - 清除換行與 Tab",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "regular_expression",
+        "attribute": "",
+        "attributes": "",
+        "regular_expression": "^(Clean_|Extracted_).*",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "[\\r\\n\\t]+",
+        "replace_by": " "
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "02 - 建立清洗欄位副本",
+          "from_port": "example set output",
+          "to_op": "03 - 清除換行與 Tab",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "03 - 清除換行與 Tab",
+          "from_port": "example set output",
+          "to_op": "04 - Normalize Spaces",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "name": "04 - Normalize Spaces",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "regular_expression",
+        "attribute": "",
+        "attributes": "",
+        "regular_expression": "^(Clean_|Extracted_).*",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "[ 　\\u00A0]+",
+        "replace_by": " "
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "03 - 清除換行與 Tab",
+          "from_port": "example set output",
+          "to_op": "04 - Normalize Spaces",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "04 - Normalize Spaces",
+          "from_port": "example set output",
+          "to_op": "05 - Trim Spaces",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "name": "05 - Trim Spaces",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "regular_expression",
+        "attribute": "",
+        "attributes": "",
+        "regular_expression": "^(Clean_|Extracted_).*",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^\\s+|\\s+$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "04 - Normalize Spaces",
+          "from_port": "example set output",
+          "to_op": "05 - Trim Spaces",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "05 - Trim Spaces",
+          "from_port": "example set output",
+          "to_op": "06 - 將無效值轉成空白",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "name": "06 - 將無效值轉成空白",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "regular_expression",
+        "attribute": "",
+        "attributes": "",
+        "regular_expression": "^Clean_.*",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(?:\\.|無|未知)$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "05 - Trim Spaces",
+          "from_port": "example set output",
+          "to_op": "06 - 將無效值轉成空白",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "06 - 將無效值轉成空白",
+          "from_port": "example set output",
+          "to_op": "全形數字 ０ to 0",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "name": "全形數字 ０ to 0",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "０",
+        "replace_by": "0"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "06 - 將無效值轉成空白",
+          "from_port": "example set output",
+          "to_op": "全形數字 ０ to 0",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ０ to 0",
+          "from_port": "example set output",
+          "to_op": "全形數字 １ to 1",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "name": "全形數字 １ to 1",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "１",
+        "replace_by": "1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ０ to 0",
+          "from_port": "example set output",
+          "to_op": "全形數字 １ to 1",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 １ to 1",
+          "from_port": "example set output",
+          "to_op": "全形數字 ２ to 2",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "name": "全形數字 ２ to 2",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "２",
+        "replace_by": "2"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 １ to 1",
+          "from_port": "example set output",
+          "to_op": "全形數字 ２ to 2",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ２ to 2",
+          "from_port": "example set output",
+          "to_op": "全形數字 ３ to 3",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "name": "全形數字 ３ to 3",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "３",
+        "replace_by": "3"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ２ to 2",
+          "from_port": "example set output",
+          "to_op": "全形數字 ３ to 3",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ３ to 3",
+          "from_port": "example set output",
+          "to_op": "全形數字 ４ to 4",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "name": "全形數字 ４ to 4",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "４",
+        "replace_by": "4"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ３ to 3",
+          "from_port": "example set output",
+          "to_op": "全形數字 ４ to 4",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ４ to 4",
+          "from_port": "example set output",
+          "to_op": "全形數字 ５ to 5",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "name": "全形數字 ５ to 5",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "５",
+        "replace_by": "5"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ４ to 4",
+          "from_port": "example set output",
+          "to_op": "全形數字 ５ to 5",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ５ to 5",
+          "from_port": "example set output",
+          "to_op": "全形數字 ６ to 6",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "name": "全形數字 ６ to 6",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "６",
+        "replace_by": "6"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ５ to 5",
+          "from_port": "example set output",
+          "to_op": "全形數字 ６ to 6",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ６ to 6",
+          "from_port": "example set output",
+          "to_op": "全形數字 ７ to 7",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "name": "全形數字 ７ to 7",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "７",
+        "replace_by": "7"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ６ to 6",
+          "from_port": "example set output",
+          "to_op": "全形數字 ７ to 7",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ７ to 7",
+          "from_port": "example set output",
+          "to_op": "全形數字８ to 8",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "name": "全形數字８ to 8",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "８",
+        "replace_by": "8"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ７ to 7",
+          "from_port": "example set output",
+          "to_op": "全形數字８ to 8",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字８ to 8",
+          "from_port": "example set output",
+          "to_op": "全形數字 ９ to 9",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "name": "全形數字 ９ to 9",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_居住地址|Clean_戶籍地址|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "９",
+        "replace_by": "9"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字８ to 8",
+          "from_port": "example set output",
+          "to_op": "全形數字 ９ to 9",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "全形數字 ９ to 9",
+          "from_port": "example set output",
+          "to_op": "17 - 抽聯絡電話",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 17,
+      "name": "17 - 抽聯絡電話",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Clean_連絡電話",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^\\s*(04[-\\s]?(?:\\d[-\\s]?){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|09(?:[-\\s]?\\d){8}|9(?:[-\\s]?\\d){8}|4(?:[-\\s]?\\d){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|2(?:[-\\s]?\\d){7}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?).*$",
+        "replace_by": "$1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "全形數字 ９ to 9",
+          "from_port": "example set output",
+          "to_op": "17 - 抽聯絡電話",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "17 - 抽聯絡電話",
+          "from_port": "example set output",
+          "to_op": "18 - 抽手機號碼",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "name": "18 - 抽手機號碼",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Clean_手機",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^\\s*(09(?:[-\\s]?\\d){8}|9(?:[-\\s]?\\d){8}).*$",
+        "replace_by": "$1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "17 - 抽聯絡電話",
+          "from_port": "example set output",
+          "to_op": "18 - 抽手機號碼",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "18 - 抽手機號碼",
+          "from_port": "example set output",
+          "to_op": "19 - 移除手機號碼的『-』",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "name": "19 - 移除手機號碼的『-』",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Clean_手機",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "[-\\s]"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "18 - 抽手機號碼",
+          "from_port": "example set output",
+          "to_op": "19 - 移除手機號碼的『-』",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "19 - 移除手機號碼的『-』",
+          "from_port": "example set output",
+          "to_op": "20 - 手機號碼缺0補0",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 20,
+      "name": "20 - 手機號碼缺0補0",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Clean_手機",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(9\\d{8})$",
+        "replace_by": "0$1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "19 - 移除手機號碼的『-』",
+          "from_port": "example set output",
+          "to_op": "20 - 手機號碼缺0補0",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "20 - 手機號碼缺0補0",
+          "from_port": "example set output",
+          "to_op": "21 - 無效電話號碼處理",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 21,
+      "name": "21 - 無效電話號碼處理",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Clean_手機",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(?!09\\d{8}$).*$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "20 - 手機號碼缺0補0",
+          "from_port": "example set output",
+          "to_op": "21 - 無效電話號碼處理",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "21 - 無效電話號碼處理",
+          "from_port": "example set output",
+          "to_op": "22 - 抽聯絡人姓名",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 22,
+      "name": "22 - 抽聯絡人姓名",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人姓名",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^[（(]?\\s*([^-－–]+?)[-－–].*$",
+        "replace_by": "$1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "21 - 無效電話號碼處理",
+          "from_port": "example set output",
+          "to_op": "22 - 抽聯絡人姓名",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "22 - 抽聯絡人姓名",
+          "from_port": "example set output",
+          "to_op": "22A - 去除多餘括號",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 23,
+      "name": "22A - 去除多餘括號",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人姓名",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "[\\(（][^）)]*[\\)）]"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "22 - 抽聯絡人姓名",
+          "from_port": "example set output",
+          "to_op": "22A - 去除多餘括號",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "22A - 去除多餘括號",
+          "from_port": "example set output",
+          "to_op": "22B -整理無效字元",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 24,
+      "name": "22B -整理無效字元",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人姓名",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^[^\\p{L}\\p{N}]$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "22A - 去除多餘括號",
+          "from_port": "example set output",
+          "to_op": "22B -整理無效字元",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "22B -整理無效字元",
+          "from_port": "example set output",
+          "to_op": "23 - Trim 聯絡人姓名",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 25,
+      "name": "23 - Trim 聯絡人姓名",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人姓名",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^\\s+|\\s+$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "22B -整理無效字元",
+          "from_port": "example set output",
+          "to_op": "23 - Trim 聯絡人姓名",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "23 - Trim 聯絡人姓名",
+          "from_port": "example set output",
+          "to_op": "24 - 無效聯絡人姓名處理",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 26,
+      "name": "24 - 無效聯絡人姓名處理",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人姓名",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(?:\\.|無|未知)$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "23 - Trim 聯絡人姓名",
+          "from_port": "example set output",
+          "to_op": "24 - 無效聯絡人姓名處理",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "24 - 無效聯絡人姓名處理",
+          "from_port": "example set output",
+          "to_op": "25 - 聯絡人電話號碼規則",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 27,
+      "name": "25 - 聯絡人電話號碼規則",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人電話",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^[（(]?\\s*[^-－–]+[-－–]\\s*(04[-\\s]?(?:\\d[-\\s]?){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|09(?:[-\\s]?\\d){8}|9(?:[-\\s]?\\d){8}|4(?:[-\\s]?\\d){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|2(?:[-\\s]?\\d){7}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?).*$",
+        "replace_by": "$1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "24 - 無效聯絡人姓名處理",
+          "from_port": "example set output",
+          "to_op": "25 - 聯絡人電話號碼規則",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "25 - 聯絡人電話號碼規則",
+          "from_port": "example set output",
+          "to_op": "26 - 其他區碼時改抓第一支 09",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 28,
+      "name": "26 - 其他區碼時改抓第一支 09",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人電話",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^.*?(09(?:[-\\s]?\\d){8}).*$",
+        "replace_by": "$1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "25 - 聯絡人電話號碼規則",
+          "from_port": "example set output",
+          "to_op": "26 - 其他區碼時改抓第一支 09",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "26 - 其他區碼時改抓第一支 09",
+          "from_port": "example set output",
+          "to_op": "27 - 無效抽取聯絡人電話轉空白",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 29,
+      "name": "27 - 無效抽取聯絡人電話轉空白",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Extracted_聯絡人電話",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^[^0-9].*$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "26 - 其他區碼時改抓第一支 09",
+          "from_port": "example set output",
+          "to_op": "27 - 無效抽取聯絡人電話轉空白",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "27 - 無效抽取聯絡人電話轉空白",
+          "from_port": "example set output",
+          "to_op": "28 - 建立聯絡人清洗欄位",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 30,
+      "name": "28 - 建立聯絡人清洗欄位",
+      "class": "generate_attributes",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "keep_all": "true"
+      },
+      "lists": {
+        "function_descriptions": [
+          {
+            "key": "Clean_聯絡人姓名",
+            "value": "[Extracted_聯絡人姓名]"
+          },
+          {
+            "key": "Clean_聯絡人電話",
+            "value": "[Extracted_聯絡人電話]"
+          }
+        ]
+      },
+      "inputs": [
+        {
+          "from_op": "27 - 無效抽取聯絡人電話轉空白",
+          "from_port": "example set output",
+          "to_op": "28 - 建立聯絡人清洗欄位",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "28 - 建立聯絡人清洗欄位",
+          "from_port": "example set output",
+          "to_op": "29 - 分機符號統一為 #",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 31,
+      "name": "29 - 分機符號統一為 #",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_連絡電話|Clean_聯絡人電話|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "(?:分機|轉|\\*|＊|＃)",
+        "replace_by": "#"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "28 - 建立聯絡人清洗欄位",
+          "from_port": "example set output",
+          "to_op": "29 - 分機符號統一為 #",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "29 - 分機符號統一為 #",
+          "from_port": "example set output",
+          "to_op": "30 - 電話移除連字號與空白",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 32,
+      "name": "30 - 電話移除連字號與空白",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_連絡電話|Clean_聯絡人電話|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "[-\\s]"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "29 - 分機符號統一為 #",
+          "from_port": "example set output",
+          "to_op": "30 - 電話移除連字號與空白",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "30 - 電話移除連字號與空白",
+          "from_port": "example set output",
+          "to_op": "31 - Format 04 市話",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 33,
+      "name": "31 - Format 04 市話",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_連絡電話|Clean_聯絡人電話|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^04(\\d{8})(#\\d+)?$",
+        "replace_by": "04-$1$2"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "30 - 電話移除連字號與空白",
+          "from_port": "example set output",
+          "to_op": "31 - Format 04 市話",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "31 - Format 04 市話",
+          "from_port": "example set output",
+          "to_op": "32 - 市話號碼缺0補0",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 34,
+      "name": "32 - 市話號碼缺0補0",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_連絡電話|Clean_聯絡人電話|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^4(\\d{8})(#\\d+)?$",
+        "replace_by": "04-$1$2"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "31 - Format 04 市話",
+          "from_port": "example set output",
+          "to_op": "32 - 市話號碼缺0補0",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "32 - 市話號碼缺0補0",
+          "from_port": "example set output",
+          "to_op": "33 - 8 碼台中市話補 04",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 35,
+      "name": "33 - 8 碼台中市話補 04",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_連絡電話|Clean_聯絡人電話|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(2\\d{7})(#\\d+)?$",
+        "replace_by": "04-$1$2"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "32 - 市話號碼缺0補0",
+          "from_port": "example set output",
+          "to_op": "33 - 8 碼台中市話補 04",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "33 - 8 碼台中市話補 04",
+          "from_port": "example set output",
+          "to_op": "34 - 手機號碼缺0補0",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 36,
+      "name": "34 - 手機號碼缺0補0",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_連絡電話|Clean_聯絡人電話|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(9\\d{8})$",
+        "replace_by": "0$1"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "33 - 8 碼台中市話補 04",
+          "from_port": "example set output",
+          "to_op": "34 - 手機號碼缺0補0",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "34 - 手機號碼缺0補0",
+          "from_port": "example set output",
+          "to_op": "35 - 無效聯絡電話處理",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 37,
+      "name": "35 - 無效聯絡電話處理",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "subset",
+        "attribute": "",
+        "attributes": "|Clean_連絡電話|Clean_聯絡人電話|",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(?!04-\\d{8}(?:#\\d+)?$|09\\d{8}$).*$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "34 - 手機號碼缺0補0",
+          "from_port": "example set output",
+          "to_op": "35 - 無效聯絡電話處理",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "35 - 無效聯絡電話處理",
+          "from_port": "example set output",
+          "to_op": "36 - 聯絡人姓名去空白",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 38,
+      "name": "36 - 聯絡人姓名去空白",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Clean_聯絡人姓名",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^\\s+|\\s+$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "35 - 無效聯絡電話處理",
+          "from_port": "example set output",
+          "to_op": "36 - 聯絡人姓名去空白",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "36 - 聯絡人姓名去空白",
+          "from_port": "example set output",
+          "to_op": "37 - 無效姓名轉空白",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 39,
+      "name": "37 - 無效姓名轉空白",
+      "class": "replace",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "attribute_filter_type": "single",
+        "attribute": "Clean_聯絡人姓名",
+        "attributes": "",
+        "use_except_expression": "false",
+        "value_type": "nominal",
+        "use_value_type_exception": "false",
+        "except_value_type": "file_path",
+        "block_type": "single_value",
+        "use_block_type_exception": "false",
+        "except_block_type": "single_value",
+        "invert_selection": "false",
+        "include_special_attributes": "false",
+        "replace_what": "^(?:\\.|無|未知)$"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "36 - 聯絡人姓名去空白",
+          "from_port": "example set output",
+          "to_op": "37 - 無效姓名轉空白",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "37 - 無效姓名轉空白",
+          "from_port": "example set output",
+          "to_op": "37B -重新排列欄位",
+          "to_port": "example set input"
+        }
+      ]
+    },
+    {
+      "order": 40,
+      "name": "37B -重新排列欄位",
+      "class": "order_attributes",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "sort_mode": "user specified",
+        "attribute_ordering": "個案姓名|Clean_個案姓名|性別|Clean_性別|區別|Clean_區別|里別|Clean_里別|身分證字號|Clean_身分證字號|出生日期|Clean_出生日期|連絡電話|Clean_連絡電話|手機|Clean_手機|居住地址|Clean_居住地址|戶籍地址|Clean_戶籍地址|聯絡人|Extracted_聯絡人姓名|Clean_聯絡人姓名|Extracted_聯絡人電話|Clean_聯絡人電話",
+        "use_regular_expressions": "false",
+        "handle_unmatched": "append",
+        "sort_direction": "ascending"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "37 - 無效姓名轉空白",
+          "from_port": "example set output",
+          "to_op": "37B -重新排列欄位",
+          "to_port": "example set input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "37B -重新排列欄位",
+          "from_port": "example set output",
+          "to_op": "38 - Split Output",
+          "to_port": "input"
+        }
+      ]
+    },
+    {
+      "order": 41,
+      "name": "38 - Split Output",
+      "class": "multiply",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {},
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "37B -重新排列欄位",
+          "from_port": "example set output",
+          "to_op": "38 - Split Output",
+          "to_port": "input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "38 - Split Output",
+          "from_port": "output 1",
+          "to_op": "39 - 轉換成xlsx格式",
+          "to_port": "input"
+        },
+        {
+          "from_op": "38 - Split Output",
+          "from_port": "output 2",
+          "to_port": "result 1"
+        }
+      ]
+    },
+    {
+      "order": 42,
+      "name": "39 - 轉換成xlsx格式",
+      "class": "write_excel",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "excel_file": "[已遮蔽本機路徑]",
+        "file_format": "xlsx",
+        "sheet_name": "RapidMiner Data",
+        "date_format": "yyyy-MM-dd HH:mm:ss",
+        "number_format": "#.0",
+        "encoding": "SYSTEM"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "38 - Split Output",
+          "from_port": "output 1",
+          "to_op": "39 - 轉換成xlsx格式",
+          "to_port": "input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "39 - 轉換成xlsx格式",
+          "from_port": "file",
+          "to_op": "Multiply",
+          "to_port": "input"
+        }
+      ]
+    },
+    {
+      "order": 43,
+      "name": "Multiply",
+      "class": "multiply",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {},
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "39 - 轉換成xlsx格式",
+          "from_port": "file",
+          "to_op": "Multiply",
+          "to_port": "input"
+        }
+      ],
+      "outputs": [
+        {
+          "from_op": "Multiply",
+          "from_port": "output 1",
+          "to_port": "result 2"
+        },
+        {
+          "from_op": "Multiply",
+          "from_port": "output 2",
+          "to_op": "Write File",
+          "to_port": "file"
+        }
+      ]
+    },
+    {
+      "order": 44,
+      "name": "Write File",
+      "class": "write_file",
+      "activated": true,
+      "compatibility": "12.1.001",
+      "parameters": {
+        "resource_type": "file",
+        "filename": "[已遮蔽本機路徑]",
+        "mime_type": "application/octet-stream"
+      },
+      "lists": {},
+      "inputs": [
+        {
+          "from_op": "Multiply",
+          "from_port": "output 2",
+          "to_op": "Write File",
+          "to_port": "file"
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "name": "03 - 清除換行與 Tab",
+      "sourceOperator": "03 - 清除換行與 Tab",
+      "executionOrder": 3,
+      "targetColumns": {
+        "type": "regular_expression",
+        "value": "^(Clean_|Extracted_).*"
+      },
+      "regexPattern": "[\\r\\n\\t]+",
+      "replacement": " ",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R02",
+      "name": "04 - Normalize Spaces",
+      "sourceOperator": "04 - Normalize Spaces",
+      "executionOrder": 4,
+      "targetColumns": {
+        "type": "regular_expression",
+        "value": "^(Clean_|Extracted_).*"
+      },
+      "regexPattern": "[ 　\\u00A0]+",
+      "replacement": " ",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R03",
+      "name": "05 - Trim Spaces",
+      "sourceOperator": "05 - Trim Spaces",
+      "executionOrder": 5,
+      "targetColumns": {
+        "type": "regular_expression",
+        "value": "^(Clean_|Extracted_).*"
+      },
+      "regexPattern": "^\\s+|\\s+$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R04",
+      "name": "06 - 將無效值轉成空白",
+      "sourceOperator": "06 - 將無效值轉成空白",
+      "executionOrder": 6,
+      "targetColumns": {
+        "type": "regular_expression",
+        "value": "^Clean_.*"
+      },
+      "regexPattern": "^(?:\\.|無|未知)$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R05",
+      "name": "全形數字 ０ to 0",
+      "sourceOperator": "全形數字 ０ to 0",
+      "executionOrder": 7,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "０",
+      "replacement": "0",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R06",
+      "name": "全形數字 １ to 1",
+      "sourceOperator": "全形數字 １ to 1",
+      "executionOrder": 8,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "１",
+      "replacement": "1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R07",
+      "name": "全形數字 ２ to 2",
+      "sourceOperator": "全形數字 ２ to 2",
+      "executionOrder": 9,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "２",
+      "replacement": "2",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R08",
+      "name": "全形數字 ３ to 3",
+      "sourceOperator": "全形數字 ３ to 3",
+      "executionOrder": 10,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "３",
+      "replacement": "3",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R09",
+      "name": "全形數字 ４ to 4",
+      "sourceOperator": "全形數字 ４ to 4",
+      "executionOrder": 11,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "４",
+      "replacement": "4",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R10",
+      "name": "全形數字 ５ to 5",
+      "sourceOperator": "全形數字 ５ to 5",
+      "executionOrder": 12,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "５",
+      "replacement": "5",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R11",
+      "name": "全形數字 ６ to 6",
+      "sourceOperator": "全形數字 ６ to 6",
+      "executionOrder": 13,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "６",
+      "replacement": "6",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R12",
+      "name": "全形數字 ７ to 7",
+      "sourceOperator": "全形數字 ７ to 7",
+      "executionOrder": 14,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "７",
+      "replacement": "7",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R13",
+      "name": "全形數字８ to 8",
+      "sourceOperator": "全形數字８ to 8",
+      "executionOrder": 15,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "８",
+      "replacement": "8",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R14",
+      "name": "全形數字 ９ to 9",
+      "sourceOperator": "全形數字 ９ to 9",
+      "executionOrder": 16,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_居住地址|Clean_戶籍地址|"
+      },
+      "regexPattern": "９",
+      "replacement": "9",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R15",
+      "name": "17 - 抽聯絡電話",
+      "sourceOperator": "17 - 抽聯絡電話",
+      "executionOrder": 17,
+      "targetColumns": {
+        "type": "single",
+        "value": "Clean_連絡電話"
+      },
+      "regexPattern": "^\\s*(04[-\\s]?(?:\\d[-\\s]?){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|09(?:[-\\s]?\\d){8}|9(?:[-\\s]?\\d){8}|4(?:[-\\s]?\\d){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|2(?:[-\\s]?\\d){7}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?).*$",
+      "replacement": "$1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R16",
+      "name": "18 - 抽手機號碼",
+      "sourceOperator": "18 - 抽手機號碼",
+      "executionOrder": 18,
+      "targetColumns": {
+        "type": "single",
+        "value": "Clean_手機"
+      },
+      "regexPattern": "^\\s*(09(?:[-\\s]?\\d){8}|9(?:[-\\s]?\\d){8}).*$",
+      "replacement": "$1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R17",
+      "name": "19 - 移除手機號碼的『-』",
+      "sourceOperator": "19 - 移除手機號碼的『-』",
+      "executionOrder": 19,
+      "targetColumns": {
+        "type": "single",
+        "value": "Clean_手機"
+      },
+      "regexPattern": "[-\\s]",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R18",
+      "name": "20 - 手機號碼缺0補0",
+      "sourceOperator": "20 - 手機號碼缺0補0",
+      "executionOrder": 20,
+      "targetColumns": {
+        "type": "single",
+        "value": "Clean_手機"
+      },
+      "regexPattern": "^(9\\d{8})$",
+      "replacement": "0$1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R19",
+      "name": "21 - 無效電話號碼處理",
+      "sourceOperator": "21 - 無效電話號碼處理",
+      "executionOrder": 21,
+      "targetColumns": {
+        "type": "single",
+        "value": "Clean_手機"
+      },
+      "regexPattern": "^(?!09\\d{8}$).*$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R20",
+      "name": "22 - 抽聯絡人姓名",
+      "sourceOperator": "22 - 抽聯絡人姓名",
+      "executionOrder": 22,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人姓名"
+      },
+      "regexPattern": "^[（(]?\\s*([^-－–]+?)[-－–].*$",
+      "replacement": "$1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R21",
+      "name": "22A - 去除多餘括號",
+      "sourceOperator": "22A - 去除多餘括號",
+      "executionOrder": 23,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人姓名"
+      },
+      "regexPattern": "[\\(（][^）)]*[\\)）]",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R22",
+      "name": "22B -整理無效字元",
+      "sourceOperator": "22B -整理無效字元",
+      "executionOrder": 24,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人姓名"
+      },
+      "regexPattern": "^[^\\p{L}\\p{N}]$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R23",
+      "name": "23 - Trim 聯絡人姓名",
+      "sourceOperator": "23 - Trim 聯絡人姓名",
+      "executionOrder": 25,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人姓名"
+      },
+      "regexPattern": "^\\s+|\\s+$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R24",
+      "name": "24 - 無效聯絡人姓名處理",
+      "sourceOperator": "24 - 無效聯絡人姓名處理",
+      "executionOrder": 26,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人姓名"
+      },
+      "regexPattern": "^(?:\\.|無|未知)$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R25",
+      "name": "25 - 聯絡人電話號碼規則",
+      "sourceOperator": "25 - 聯絡人電話號碼規則",
+      "executionOrder": 27,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人電話"
+      },
+      "regexPattern": "^[（(]?\\s*[^-－–]+[-－–]\\s*(04[-\\s]?(?:\\d[-\\s]?){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|09(?:[-\\s]?\\d){8}|9(?:[-\\s]?\\d){8}|4(?:[-\\s]?\\d){8}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?|2(?:[-\\s]?\\d){7}(?:\\s*(?:#|\\*|＊|＃|轉|分機)\\s*\\d+)?).*$",
+      "replacement": "$1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R26",
+      "name": "26 - 其他區碼時改抓第一支 09",
+      "sourceOperator": "26 - 其他區碼時改抓第一支 09",
+      "executionOrder": 28,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人電話"
+      },
+      "regexPattern": "^.*?(09(?:[-\\s]?\\d){8}).*$",
+      "replacement": "$1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R27",
+      "name": "27 - 無效抽取聯絡人電話轉空白",
+      "sourceOperator": "27 - 無效抽取聯絡人電話轉空白",
+      "executionOrder": 29,
+      "targetColumns": {
+        "type": "single",
+        "value": "Extracted_聯絡人電話"
+      },
+      "regexPattern": "^[^0-9].*$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R28",
+      "name": "29 - 分機符號統一為 #",
+      "sourceOperator": "29 - 分機符號統一為 #",
+      "executionOrder": 31,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_連絡電話|Clean_聯絡人電話|"
+      },
+      "regexPattern": "(?:分機|轉|\\*|＊|＃)",
+      "replacement": "#",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R29",
+      "name": "30 - 電話移除連字號與空白",
+      "sourceOperator": "30 - 電話移除連字號與空白",
+      "executionOrder": 32,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_連絡電話|Clean_聯絡人電話|"
+      },
+      "regexPattern": "[-\\s]",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R30",
+      "name": "31 - Format 04 市話",
+      "sourceOperator": "31 - Format 04 市話",
+      "executionOrder": 33,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_連絡電話|Clean_聯絡人電話|"
+      },
+      "regexPattern": "^04(\\d{8})(#\\d+)?$",
+      "replacement": "04-$1$2",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R31",
+      "name": "32 - 市話號碼缺0補0",
+      "sourceOperator": "32 - 市話號碼缺0補0",
+      "executionOrder": 34,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_連絡電話|Clean_聯絡人電話|"
+      },
+      "regexPattern": "^4(\\d{8})(#\\d+)?$",
+      "replacement": "04-$1$2",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R32",
+      "name": "33 - 8 碼台中市話補 04",
+      "sourceOperator": "33 - 8 碼台中市話補 04",
+      "executionOrder": 35,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_連絡電話|Clean_聯絡人電話|"
+      },
+      "regexPattern": "^(2\\d{7})(#\\d+)?$",
+      "replacement": "04-$1$2",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R33",
+      "name": "34 - 手機號碼缺0補0",
+      "sourceOperator": "34 - 手機號碼缺0補0",
+      "executionOrder": 36,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_連絡電話|Clean_聯絡人電話|"
+      },
+      "regexPattern": "^(9\\d{8})$",
+      "replacement": "0$1",
+      "replacementDefault": null,
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R34",
+      "name": "35 - 無效聯絡電話處理",
+      "sourceOperator": "35 - 無效聯絡電話處理",
+      "executionOrder": 37,
+      "targetColumns": {
+        "type": "subset",
+        "value": "|Clean_連絡電話|Clean_聯絡人電話|"
+      },
+      "regexPattern": "^(?!04-\\d{8}(?:#\\d+)?$|09\\d{8}$).*$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R35",
+      "name": "36 - 聯絡人姓名去空白",
+      "sourceOperator": "36 - 聯絡人姓名去空白",
+      "executionOrder": 38,
+      "targetColumns": {
+        "type": "single",
+        "value": "Clean_聯絡人姓名"
+      },
+      "regexPattern": "^\\s+|\\s+$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    },
+    {
+      "id": "R36",
+      "name": "37 - 無效姓名轉空白",
+      "sourceOperator": "37 - 無效姓名轉空白",
+      "executionOrder": 39,
+      "targetColumns": {
+        "type": "single",
+        "value": "Clean_聯絡人姓名"
+      },
+      "regexPattern": "^(?:\\.|無|未知)$",
+      "replacement": null,
+      "replacementDefault": "unverified-empty-string",
+      "regexFlags": "gu",
+      "ruleVersion": "rapidminer-v2.0.0"
+    }
+  ]
+}

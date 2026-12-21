@@ -1,0 +1,14 @@
+// 範例設定，未建立任何資源；請勿直接部署。須先完成授權及替換公開識別值。
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "case-data-cleaning",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
+  "workers_dev": false,
+  "preview_urls": false,
+  "services": [{ "binding": "AUTH", "service": "your-auth-service", "entrypoint": "AuthService" }],
+  "secrets": { "required": ["AUTH_SITE_SECRET", "TURNSTILE_SECRET_KEY"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "case-data-cleaning-auth", "database_id": "REPLACE_WITH_AUTH_ONLY_D1_ID", "migrations_dir": "migrations" }],
+  "vars": { "AUTH_SITE_ID": "case-data-cleaning", "TURNSTILE_SITE_KEY": "REPLACE_WITH_TURNSTILE_SITE_KEY" }
+}
