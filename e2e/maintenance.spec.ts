@@ -28,14 +28,34 @@ test('手機維護能定位衝突欄位、單步移欄、檢視調整過的算�
   await page.route('**/api/maintenance', (r) => r.fulfill({ json: [] }));
   await admin(page);
   await page.getByLabel('範本名稱').fill('每月名冊');
+  await page.getByRole('button', { name: '調整 Excel 欄位' }).click();
   await page.getByLabel('手機別名').fill('電話');
+  await page
+    .locator('#field-手機')
+    .getByRole('button', { name: '加入草稿' })
+    .click();
   await page.getByLabel('連絡電話別名').fill('電話');
+  await page
+    .locator('#field-連絡電話')
+    .getByRole('button', { name: '加入草稿' })
+    .click();
   await expect(page.locator('.field-error')).toHaveCount(2);
   await expect(page.getByRole('button', { name: '儲存草稿' })).toBeDisabled();
+  await page
+    .locator('#field-連絡電話')
+    .getByRole('button', { name: /電話.*×|移除別名.*電話/ })
+    .click();
   await page.getByLabel('連絡電話別名').fill('市話');
+  await page
+    .locator('#field-連絡電話')
+    .getByRole('button', { name: '加入草稿' })
+    .click();
   await page.getByRole('button', { name: '輸出欄序' }).click();
-  await page.getByLabel('個案姓名位置', { exact: true }).selectOption({label:'25'});
+  await page
+    .getByLabel('個案姓名位置', { exact: true })
+    .selectOption({ label: '25' });
   await expect(page.locator('.order-item').last()).toContainText('個案姓名');
+  await page.getByRole('button', { name: '清洗方式' }).click();
   await page.getByRole('button', { name: '算子對照' }).click();
   await page
     .locator('summary')
@@ -111,14 +131,12 @@ test('無標準欄時先確認標題列，再套用全別名範本', async ({ pa
     }),
   );
   await page.goto('/');
-  await page
-    .locator('#file')
-    .setInputFiles({
-      name: 'synthetic.xlsx',
-      mimeType:
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
-    });
+  await page.locator('#file').setInputFiles({
+    name: 'synthetic.xlsx',
+    mimeType:
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
+  });
   await page
     .getByRole('button', { name: '確認第一列是標題，手動對應' })
     .click();
@@ -152,4 +170,117 @@ test('工作階段切換帳號後清除舊檔案與預覽', async ({ page }) => 
   await expect(page.getByRole('alert')).toContainText('登入帳號已變更');
   await expect(page.getByRole('table')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '選擇檔案' })).toBeVisible();
+});
+
+test('教學直接定位、成組移動、Excel 預覽和還原預設順序', async ({ page }) => {
+  await page.route('**/api/maintenance', (r) => r.fulfill({ json: [] }));
+  await admin(page);
+  const click = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click();
+  await click('維護教學');
+  await page.getByText('「手機」改名為「行動電話」', { exact: true }).click();
+  await page.getByRole('button', { name: '帶我前往手機' }).first().click();
+  await expect(page.getByLabel('手機別名', { exact: true })).toBeFocused();
+  await click('輸出欄序');
+  await page.getByLabel(/成組移動/).check();
+  await page.getByLabel('手機位置', { exact: true }).selectOption('1');
+  const headers = page.locator('.order-preview th');
+  await expect(headers.first()).toContainText('手機');
+  await expect(headers.nth(1)).toContainText('Clean_手機');
+  await expect(page.locator('.order-preview td').nth(1)).toHaveText(
+    '0912345678',
+  );
+  await page.getByLabel('聯絡人位置', { exact: true }).selectOption('1');
+  await expect(headers.nth(4)).toContainText('Clean_聯絡人電話');
+  await click('一鍵恢復預設');
+  await expect(headers.first()).toContainText('個案姓名');
+  await page.getByLabel(/成組移動/).uncheck();
+  await page.locator('.order-grid').evaluate((el) => {
+    el.scrollTop = 0;
+    el.scrollIntoView({ block: 'center' });
+  });
+  await page
+    .locator('.order-item')
+    .first()
+    .dragTo(page.locator('.order-item').nth(2));
+  await expect(headers.nth(2)).toContainText('個案姓名');
+  await page.locator('.order-name').nth(2).press('ArrowUp');
+  await expect(headers.nth(1)).toContainText('個案姓名');
+});
+
+test('本機欄位試配先確認標題，通用別名明確加入後才會列入草稿', async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  await page.route('**/api/maintenance', (r) => r.fulfill({ json: [] }));
+  await admin(page);
+  page.on('request', (r) => calls.push(r.url() + (r.postData() ?? '')));
+  await page.getByRole('button', { name: '調整 Excel 欄位' }).click();
+  const headers = requiredColumns
+    .filter((k) => k !== '性別')
+    .map((k) => (k === '手機' ? '行動電話' : k))
+    .concat('僅本機案件編號');
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    book,
+    XLSX.utils.aoa_to_sheet([headers, ['合成內容不外傳']]),
+    '測試',
+  );
+  await page
+    .getByLabel('選擇欄位測試檔')
+    .setInputFiles({
+      name: '本機非公開.xlsx',
+      mimeType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
+    });
+  const confirm = page.getByRole('button', {
+    name: '確認第一列是標題，顯示對照',
+  });
+  await expect(confirm).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('僅本機案件編號');
+  await confirm.click();
+  await page.getByLabel('對應 手機').selectOption({ label: '行動電話' });
+  await page.getByLabel('對應 性別').selectOption({ label: '確認本次留空' });
+  await expect(page.locator('.field-editor .ok')).toContainText(
+    '本次對應驗證通過',
+  );
+  await expect(page.locator('.field-alias-tags button')).toHaveCount(0);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: '記住為「手機」別名' }).click();
+  await page.getByRole('button', { name: '重新用草稿別名試配' }).click();
+  await expect(
+    page.getByLabel('對應 手機').locator('option:checked'),
+  ).toHaveText('行動電話');
+  await page.getByRole('button', { name: '清除測試檔' }).click();
+  await expect(page.locator('body')).not.toContainText('僅本機案件編號');
+  await expect(page.locator('.field-alias-tags button')).toHaveCount(1);
+  expect(calls.join(' ')).not.toMatch(
+    /本機非公開|僅本機案件編號|合成內容不外傳|行動電話/,
+  );
+});
+test('簡易模式逐步試算與單欄地址群組停用', async ({ page }) => {
+  await page.route('**/api/maintenance', (r) => r.fulfill({ json: [] }));
+  await admin(page);
+  await page.getByRole('button', { name: '調整清洗方式' }).click();
+  await page.getByLabel('輸入虛構資料').fill('09123');
+  await expect(page.locator('.sr-diff strong').last()).toHaveText('空白');
+  await page.locator('.sr-trace summary').click();
+  await expect(page.locator('.sr-step').last()).toContainText(
+    '清空格式不符的手機',
+  );
+  await page.getByLabel('選擇欄位', { exact: true }).selectOption('居住地址');
+  await page.getByLabel('規則分類').selectOption('地址');
+  await expect(page.locator('.sr-rule')).toHaveCount(1);
+  await page
+    .locator('.sr-rule')
+    .getByLabel(/居住地址/)
+    .uncheck();
+  await expect(page.locator('.sr-diff strong').last()).toHaveText(
+    '虛構街１２號',
+  );
+  await expect(page.locator('.sr-rule').getByLabel(/戶籍地址/)).toBeChecked();
+  await page.locator('.sr-rule summary').click();
+  await page.getByRole('button', { name: '恢復這組預設' }).click();
+  await expect(page.locator('.sr-diff strong').last()).toHaveText('虛構街12號');
 });

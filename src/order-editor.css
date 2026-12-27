@@ -1,0 +1,119 @@
+.order-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+.order-editor .order-grid {
+  min-width: 0;
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.order-editor .order-item {
+  grid-template-columns: 58px minmax(0, 1fr) 40px 40px;
+  gap: 6px;
+  padding: 5px 7px;
+  min-width: 0;
+}
+.order-editor .order-item[draggable='true'] {
+  cursor: grab;
+}
+.order-editor .order-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.order-editor .order-name small {
+  display: block;
+  color: #526675;
+  font-size: 12px;
+}
+.order-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 12px;
+}
+.order-pair input {
+  flex: none;
+}
+.order-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+.order-legend span,
+.order-preview th {
+  border-radius: 4px;
+  padding: 4px 7px;
+}
+.order-raw {
+  background: #eaf2ff;
+  color: #244a83;
+}
+.order-clean {
+  background: #e5f5ed;
+  color: #176543;
+}
+.order-extracted {
+  background: #fff0da;
+  color: #8a5100;
+}
+.order-extra {
+  background: #f0eaff;
+  color: #62409a;
+}
+.order-preview-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.order-preview {
+  border-collapse: collapse;
+  min-width: 100%;
+  width: max-content;
+  font-size: 13px;
+}
+.order-preview caption {
+  text-align: left;
+  padding: 9px;
+  font-weight: 700;
+}
+.order-preview th,
+.order-preview td {
+  max-width: 220px;
+  min-width: 105px;
+  padding: 7px;
+  border: 1px solid #dce4e9;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.order-preview td {
+  background: #fff;
+}
+@media (max-width: 700px) {
+  .order-editor .work-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .order-editor .work-head > button {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .order-editor .order-item {
+    grid-template-columns: 48px minmax(0, 1fr) 36px 36px;
+    gap: 4px;
+    padding: 5px 4px;
+  }
+  .order-editor .order-item :is(button, select) {
+    min-width: 0;
+    padding: 5px 2px;
+    font-size: 14px;
+  }
+  .order-editor .order-preview th,
+  .order-editor .order-preview td {
+    min-width: 92px;
+    max-width: 160px;
+  }
+}

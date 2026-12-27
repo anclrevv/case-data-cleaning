@@ -1,0 +1,123 @@
+.settings .dc-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.settings .dc-tasks button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 18px;
+  border-color: #c7d9e1;
+  border-radius: 14px;
+  font-size: 17px;
+}
+.dc-tasks small {
+  display: block;
+  font-weight: 400;
+  line-height: 1.55;
+  margin-top: 4px;
+}
+.dc-tasks svg {
+  align-self: start;
+  width: 40px;
+  padding: 9px;
+  stroke: var(--teal);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  fill: none;
+  background: #e3f6f1;
+  border-radius: 11px;
+}
+.dc-tasks button:nth-child(even) svg {
+  background: #e9f1fe;
+  stroke: #325d99;
+}
+.dc-tasks span:last-child {
+  font-size: 24px;
+  color: var(--teal);
+}
+.dc-start p,
+.dc-lessons li {
+  line-height: 1.7;
+  color: #415d72;
+}
+.dc-start p:last-child {
+  padding: 12px 16px;
+  background: #f2f7fa;
+  border-radius: 10px;
+  margin-bottom: 0;
+}
+.dc-lessons details {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.dc-lessons summary,
+.dc-hint summary {
+  color: var(--teal);
+  font-weight: 650;
+}
+.settings .work-body:focus {
+  outline: none;
+}
+.settings .work-body {
+  scroll-margin-top: 12px;
+}
+.settings .dc-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.dc-checks {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 6px;
+  padding: 0;
+}
+.dc-checks li {
+  background: #f1f5fa;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.dc-checks .pass {
+  color: #08584b;
+  background: #e8f7f0;
+}
+.dc-checks .attention {
+  color: #804310;
+  background: #fff4d8;
+}
+.dc-checks .fail {
+  color: #922c18;
+  background: #ffebe5;
+}
+.settings .dc-hint {
+  margin: 12px 0;
+}
+.settings .dc-hint ol {
+  padding-left: 26px;
+}
+.settings .dc-modes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+@media (max-width: 540px) {
+  .settings .dc-tasks button {
+    padding: 12px;
+    gap: 9px;
+  }
+  .settings .dc-sub button {
+    font-size: 14px;
+    padding: 5px 8px;
+  }
+}

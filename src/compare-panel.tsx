@@ -6,11 +6,14 @@ export function ComparePanel({
   before,
   after,
   onBusy,
+  onError,
 }: {
   before: Profile;
   after: Profile;
   onBusy: (busy: boolean) => void;
+  onError: (error: boolean) => void;
 }) {
+  const [allowBlank, consent] = useState(false);
   const worker = useRef<Worker | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -31,6 +34,7 @@ export function ComparePanel({
     worker.current = null;
     setBusy(false);
     setResult(out);
+    onError(!!out && 'error' in out);
   }
   async function compare(input?: File) {
     if (!input) return;
@@ -53,9 +57,10 @@ export function ComparePanel({
       };
       const buffer = await input.arrayBuffer();
       if (worker.current === runner)
-        runner.postMessage({ before, after, buffer } satisfies CompareRequest, [
-          buffer,
-        ]);
+        runner.postMessage(
+          { before, after, buffer, allowBlank } satisfies CompareRequest,
+          [buffer],
+        );
     } catch {
       if (!runner || worker.current === runner)
         stop({ error: '無法開啟試跑檔，請重新選檔。' });
@@ -65,10 +70,23 @@ export function ComparePanel({
     <section className="import-info">
       <strong>選用 · 在本機比對整份虛構 XLSX</strong>
       <p>
-        請使用含 11
-        個標準欄名的虛構資料，只比對清洗規則。上限一萬列、二十萬格，僅顯示前 20
-        項差異。切換分頁即清除。
+        兩版均先按草稿的別名對應，再比較清洗結果。含多個候選別名時請先調整虛構檔。上限一萬列、二十萬格，僅顯示前
+        20 項差異。切換分頁即清除。
       </p>
+      {after.optional.length > 0 && (
+        <label>
+          <input
+            type="checkbox"
+            checked={allowBlank}
+            disabled={busy}
+            onChange={(e) => {
+              consent(e.target.checked);
+              stop();
+            }}
+          />{' '}
+          缺少選填欄時，允許本次試跑模擬留空（{after.optional.join('、')}）
+        </label>
+      )}
       <input
         hidden
         type="file"
@@ -93,6 +111,10 @@ export function ComparePanel({
           <p role="alert">{result.error}</p>
         ) : (
           <>
+            <p>
+              辨識 {result.report.mappingCount} 個別名 · 模擬留空{' '}
+              {result.report.blankNames.join('、') || '無'}
+            </p>
             <p role="status">
               保留 {result.report.retained} 列 · 移除尾空{' '}
               {result.report.removed} 列 · 差異 {result.report.changedRows} 列、

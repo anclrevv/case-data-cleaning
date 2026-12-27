@@ -237,11 +237,11 @@ function App() {
    </>}
    {page==='quality'&&report&&<Quality report={report} review={()=>{if(!saved)setSaved(filters);show({mode:'diff',currentPage:0,changed:false,anomaly:true})}}/>}
    {page==='rules'&&<Rules/>}
-   {page==='about'&&<section className="panel"><h2>更新紀錄</h2><p>v1.3.0 更新範本編輯、版本比較與發布檢查，加入 GitHub 原始碼連結。</p><p>v1.2.1 修正裝置時間偏差造成的登入中斷。v1.2.0 新增範本與版本維護。v1.1.1 顯示登入帳號與倒數，檔名加上「已清洗_」前綴與台北時間戳。v1.1.0 新增逐筆差異、來源列號及品質報告篩選。v1.0.1 修正公式快取、換行及文字編碼。</p>
+   {page==='about'&&<section className="panel"><h2>更新紀錄</h2><p>v1.4.0 新增欄位對照、清洗模擬、Excel 預覽與逐步維護教學。</p><p>v1.3.0 更新範本編輯、版本比較與發布檢查，加入 GitHub 原始碼連結。</p><p>v1.2.1 修正裝置時間偏差造成的登入中斷。v1.2.0 新增範本與版本維護。v1.1.1 顯示登入帳號與倒數，檔名加上「已清洗_」前綴與台北時間戳。v1.1.0 新增逐筆差異、來源列號及品質報告篩選。v1.0.1 修正公式快取、換行及文字編碼。</p>
     <h2>系統架構</h2><p>Cloudflare Workers 提供網站。登入採共用帳號與 Turnstile。D1 分別保存登入資訊及管理員建立的版本設定與異動紀錄。Cloudflare Access 尚未設定或驗證。瀏覽器背景執行緒負責讀取、清洗與匯出。時區為 Asia/Taipei。</p>
     <h2>隱私與資料處理</h2><p>名冊不會上傳或寫入網站持久儲存空間。清除、登出或登入到期會終止背景程序並釋放資料參照，無法保證安全覆寫記憶體。已下載的檔案請自行妥善保管。</p>
     <p>相容性與安全驗收仍在進行，部分數值型態、工作表名稱及日期系統可能有差異。</p></section>}
-   <footer className="line"><small>v1.3.0 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
+   <footer className="line"><small>v1.4.0 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
   </main>
  </div>
 }

@@ -119,7 +119,7 @@ function numericText(value: number): string {
   return sign + digits.slice(0, position) + '.' + digits.slice(position);
 }
 
-export function cleanRows(headers: string[], input: Row[], legacyRuleText: LegacyRuleText = {}, options: { leaveGenderBlank?: boolean; profile?:Pick<import('./templates.ts').Profile,'order'|'excluded'>; blanks?:string[] } = {}) {
+export function cleanRows(headers: string[], input: Row[], legacyRuleText: LegacyRuleText = {}, options: { leaveGenderBlank?: boolean; profile?:Pick<import('./templates.ts').Profile,'order'|'excluded'>; blanks?:string[]; onRuleStep?:(order:number,name:string,rows:Row[])=>void } = {}) {
   assertReviewedRegistry(registry);
   const blanks=options.blanks??[];
   if(blanks.some(k=>!requiredColumns.includes(k)||k==='個案姓名'||headers.includes(k)||input.some(row=>Object.hasOwn(row,k)))) throw new Error('留空欄位設定無效');
@@ -159,6 +159,7 @@ export function cleanRows(headers: string[], input: Row[], legacyRuleText: Legac
           else row[fn.key] = value;
         }
       }
+      options.onRuleStep?.(op.order,op.name,rows.map(row=>({...row})));
     } else if (op.class === 'replace') {
       // RapidMiner's omitted replace_by parameter is assumed empty pending platform verification.
       const columns = rows[0] ? Object.keys(rows[0]) : [...headers, ...outputColumns];
@@ -172,6 +173,7 @@ export function cleanRows(headers: string[], input: Row[], legacyRuleText: Legac
           p.attribute_filter_type==='subset'?p.attributes?.split('|').includes(c):new RegExp(p.regular_expression!).test(c)));
         stats.push(applyReplaceRule({...op,parameters:{...p,attribute_filter_type:'subset',attributes:targets.join('|')}},rows,columns));
       }else stats.push(applyReplaceRule(op, rows, columns));
+      options.onRuleStep?.(op.order,op.name,rows.map(row=>({...row})));
       if (beforeExtractionCleanup) {
         for (let index = 0; index < rows.length; index++) {
           const before = beforeExtractionCleanup[index];
