@@ -7,8 +7,9 @@ import type { LegacyRuleText } from './xlsx-escape';
 import type { QualityReport, WorkerRequest, WorkerResponse } from './worker-protocol';
 import registry from './rmp-rules.json' with { type: 'json' };
 import { compareRows, quality, selectPreviewRows } from './worker-metrics';
+import { traceRow } from './row-trace';
 
-type Dataset = {raw:import("./xlsx-io.ts").ParsedWorkbook;profile?:Active|null;blank?:string[]; misses?:Set<number>; delta?: ReturnType<typeof compareRows>; anomalyIndexes?: number[]; fileName: string; headers: string[]; inputRows: Row[]; legacyRuleText: LegacyRuleText; formatMetadata: WorkbookFormatMetadata; rows?: Row[]; columns?: string[]; stats?: ReturnType<typeof cleanRows>['stats']; contactExtractionClearedIndexes?: number[]; removedTrailingRows?: number; blankSourceColumns?: string[]; durationMs?: number };
+type Dataset = {raw:import("./xlsx-io.ts").ParsedWorkbook;profile?:Active|null;blank?:string[]; leaveGenderBlank?:boolean; misses?:Set<number>; delta?: ReturnType<typeof compareRows>; anomalyIndexes?: number[]; fileName: string; headers: string[]; inputRows: Row[]; legacyRuleText: LegacyRuleText; formatMetadata: WorkbookFormatMetadata; rows?: Row[]; columns?: string[]; stats?: ReturnType<typeof cleanRows>['stats']; contactExtractionClearedIndexes?: number[]; removedTrailingRows?: number; blankSourceColumns?: string[]; durationMs?: number };
 function reasonsFor(data:Dataset, index:number) {
   const row=data.rows?.[index];
   if (!row) return [];
@@ -85,7 +86,7 @@ ctx.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         if(dataset.profile&&req.leaveGenderBlank)throw Error('請依範本設定選擇留空欄位');
         const result = cleanRows(dataset.headers, dataset.inputRows, dataset.legacyRuleText, { leaveGenderBlank:req.leaveGenderBlank,profile:dataset.profile?.config,blanks:dataset.blank });
         const durationMs = Math.max(0, performance.now() - started);
-        dataset = { ...dataset, misses:new Set(result.contactExtractionClearedIndexes), delta:undefined, anomalyIndexes:undefined, rows: result.rows, columns: result.columns, stats: result.stats, contactExtractionClearedIndexes: result.contactExtractionClearedIndexes, removedTrailingRows: result.removedTrailingRows, blankSourceColumns: result.blankSourceColumns, durationMs };
+        dataset = { ...dataset, leaveGenderBlank:req.leaveGenderBlank, misses:new Set(result.contactExtractionClearedIndexes), delta:undefined, anomalyIndexes:undefined, rows: result.rows, columns: result.columns, stats: result.stats, contactExtractionClearedIndexes: result.contactExtractionClearedIndexes, removedTrailingRows: result.removedTrailingRows, blankSourceColumns: result.blankSourceColumns, durationMs };
         reply({ ...base, type: 'CLEANING_COMPLETED', rowCount: result.rows.length, columns: result.columns, stats: result.stats });
         break;
       }
@@ -113,6 +114,22 @@ ctx.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         }
         const selected = indexes.slice(start,start+req.pageSize).map(i => rows[i]!);
         reply({ ...base, type: 'PREVIEW_RESULT', ...traceRows(dataset,indexes.slice(start,start+req.pageSize)), headers, rows: selectPreviewRows(selected, headers, 0, req.pageSize), total: indexes.length, page: req.page, mode: req.mode });
+        break;
+      }
+      case 'GET_TRACE': {
+        if (!dataset?.rows || !dataset.columns) throw new Error('請先完成資料清洗。');
+        if (!Number.isSafeInteger(req.sourceRow) || req.sourceRow < 2 || typeof req.field !== 'string' || !/^(Clean_|Extracted_)/.test(req.field) || !dataset.columns.includes(req.field)) {
+          throw new Error('列號或輸出欄位無效。');
+        }
+        const index = req.sourceRow - 2;
+        const expected = dataset.rows[index];
+        if (!expected || !dataset.inputRows[index]) throw new Error('指定來源列沒有可供查看的清洗結果。');
+        const trace = traceRow({
+          sourceRow: req.sourceRow, sourceIndex: index, field: req.field,
+          headers: dataset.headers, row: dataset.inputRows[index]!, legacyRuleText: dataset.legacyRuleText,
+          expected: expected[req.field] ?? null, profile: dataset.profile, blanks: dataset.blank, leaveGenderBlank: dataset.leaveGenderBlank,
+        });
+        reply({ ...base, type: 'TRACE_RESULT', ...trace });
         break;
       }
       case 'GET_QUALITY_REPORT': {

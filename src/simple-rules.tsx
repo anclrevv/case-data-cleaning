@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { requiredColumns } from './engine.ts';
 import { operators, targets, type Profile } from './templates.ts';
-import { notes } from './operator-guide.ts';
+import {titles,groups,sampleByField,entries,type Entry} from './rule-catalog.ts';
 import { compareSimulation } from './simulator.ts';
 import './simple-rules.css';
 
@@ -11,135 +11,6 @@ type Props = {
   update: (x: Partial<Profile>) => void;
   focusField?: string;
 };
-type Entry = {
-  orders: number[];
-  title: string;
-  category: string;
-  fields: string[];
-  note?: string;
-  sample?: string;
-  expected?: string;
-};
-const groups = [
-  '全部',
-  '基礎處理',
-  '地址',
-  '本人電話',
-  '聯絡人',
-  '電話與姓名格式',
-];
-const category = (n: number) =>
-  n <= 6
-    ? '基礎處理'
-    : n <= 16
-      ? '地址'
-      : n <= 21
-        ? '本人電話'
-        : n <= 30
-          ? '聯絡人'
-          : '電話與姓名格式';
-const sampleByField: Record<string, string> = {
-  個案姓名: '  合成甲 ',
-  性別: '未知',
-  區別: '甲\t區',
-  里別: '乙　里',
-  身分證字號: 'X000000000',
-  出生日期: '民國80年1月2日',
-  連絡電話: '423456789轉12',
-  手機: '912-345-678',
-  居住地址: '虛構街１２號',
-  戶籍地址: '虛構里９０號',
-  聯絡人: '合成乙-0912-345-678',
-};
-const rawEntries = operators
-  .filter((op) => op.class === 'replace')
-  .map((op) => ({
-    op,
-    fields: targets(op),
-    category: category(op.order),
-    note: notes[op.order],
-  }));
-const digitEntries = rawEntries.filter(
-  ({ op }) => op.order >= 7 && op.order <= 16,
-);
-const titles: Record<number, string> = {
-  2: '建立清洗副本',
-  3: '把換行和定位字元換成空格',
-  4: '合併連續空格',
-  5: '移除前後空白',
-  6: '清空無效文字',
-  17: '擷取本人的連絡電話',
-  18: '擷取手機號碼',
-  19: '移除手機的連字號與空白',
-  20: '九碼手機補上開頭的 0',
-  21: '清空格式不符的手機',
-  22: '擷取聯絡人姓名',
-  23: '去除括號與括號內文字',
-  24: '清空單一無效符號',
-  25: '移除擷取姓名前後空白',
-  26: '清空無效的擷取姓名',
-  27: '擷取聯絡人電話',
-  28: '尋找第一支 09 手機',
-  29: '清空開頭不是數字的結果',
-  30: '建立聯絡人清洗副本',
-  31: '統一分機符號',
-  32: '移除電話連字號與空白',
-  33: '統一 04 市話格式',
-  34: '九碼市話補上開頭的 0',
-  35: '八碼市話補上 04',
-  36: '電話欄中的手機補 0',
-  37: '清空格式不符的電話',
-  38: '移除姓名前後空白',
-  39: '清空無效的聯絡人姓名',
-};
-const plain: Record<number, string> = {
-  3: '將換行和定位字元換成一個空格，避免兩段文字黏在一起。',
-  4: '把連續的半形、全形和不換行空格合成一個半形空格。',
-  5: '只移除文字兩端的空白，保留中間空格。',
-  6: '整格只有半形句點、「無」或「未知」時清空。',
-  17: '從開頭取出電話和分機。尾端備註可能被移除。',
-  18: '從開頭擷取手機號碼。超過位數的尾碼可能被移除。',
-  21: '只保留以 09 開頭的十碼手機。其他格式清空。',
-  24: '姓名只有一個符號時清空。多個符號不在這一步處理。',
-  27: '從姓名後的分隔符號開始取出電話，市話可以含分機。',
-  28: '在上一步留下的文字裡尋找第一支 09 手機。',
-  33: '把 04 加八碼的市話寫成 04-xxxxxxxx，保留分機。',
-  35: '只替 2 開頭的八碼市話加上 04-。',
-  37: '只保留格式正確的 04 市話（可含分機）及 09 十碼手機。',
-};
-const entries: Entry[] = [
-  ...rawEntries
-    .filter(({ op }) => op.order < 7)
-    .map(({ op, fields, category: kind, note }) => ({
-      orders: [op.order],
-      title: titles[op.order],
-      category: kind,
-      fields,
-      note: plain[op.order] ?? note?.[0],
-      sample: note?.[2],
-      expected: note?.[3],
-    })),
-  {
-    orders: digitEntries.map(({ op }) => op.order),
-    title: '地址全形數字轉半形',
-    category: '地址',
-    fields: [...new Set(digitEntries.flatMap(({ fields }) => fields))],
-    note: '將地址欄中的十種全形數字逐一換成半形數字。原始欄位保持不變。',
-    sample: '虛構街１２號',
-    expected: '虛構街12號',
-  },
-  ...rawEntries
-    .filter(({ op }) => op.order > 16)
-    .map(({ op, fields, category: kind, note }) => ({
-      orders: [op.order],
-      title: titles[op.order],
-      category: kind,
-      fields,
-      note: plain[op.order] ?? note?.[0],
-      sample: note?.[2],
-      expected: note?.[3],
-    })),
-];
 const label = (name: string) =>
   name.replace(/^Clean_/, '清洗後的').replace(/^Extracted_/, '擷取的');
 const shown = (value: unknown) =>

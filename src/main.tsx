@@ -1,3 +1,6 @@
+import {About} from './about';
+import {TraceDialog} from './trace-dialog';
+import type {RowTrace} from './row-trace';
 import { Rules } from './rule-guide';
 import {Maintenance,MappingForm} from './maintenance';
 import type {Active,Mapping} from './templates';
@@ -37,6 +40,9 @@ function App() {
  const [modified,setModified]=useState(false);
  const [saving,setSaving]=useState(false);
  const identity=useRef<string|null>(null);
+ const [trace,setTrace]=useState<RowTrace|null>(null);
+ const [startField,setStartField]=useState('');
+ const traceId=useRef('');
  const [admin,setAdmin]=useState(false);
  const [applied,setApplied]=useState<{profile:Active|null;mapping:Mapping;blank:string[]}|null>(null);
  const [username,setUsername]=useState('');
@@ -55,8 +61,8 @@ function App() {
  const [leaveGenderBlank, setLeaveGenderBlank] = useState(false);
  const valid = validation && (!validation.errors.length || (validation.canLeaveGenderBlank && leaveGenderBlank));
  const worker = useRef<Worker | null>(null); const workerReady = useRef(false); const job = useRef(''); const serial = useRef(0); const activeRequests = useRef(new Map<string,string>()); const latestPreview = useRef(''); const urls = useRef(new Set<string>()); const input = useRef<HTMLInputElement>(null);
- const send = useCallback((command:WorkerCommand, transfer:Transferable[] = []) => { if (!worker.current) return; const requestId = `${++serial.current}`; activeRequests.current.set(requestId,command.type); if(command.type === 'GET_PREVIEW') latestPreview.current = requestId; const message:WorkerRequest = {...command,requestId,jobId:job.current}; worker.current.postMessage(message,transfer); },[]);
- const reset = useCallback(() => { worker.current?.terminate(); worker.current = null; job.current = ''; activeRequests.current.clear(); latestPreview.current = ''; urls.current.forEach(URL.revokeObjectURL); urls.current.clear(); setLoaded(null);setApplied(null); setPreview(null); setReport(null); setFileName(''); setFileSize(0); setError(''); setBusy(''); setValidation(null); setLeaveGenderBlank(false); setDone(false); setMode('diff'); setSaved(null);setCount(0);setNotice('');setPage('clean'); setChanged(false); setAnomaly(false); setCurrentPage(0); if(input.current) input.current.value = ''; },[]);
+ const send = useCallback((command:WorkerCommand, transfer:Transferable[] = []) => { if (!worker.current) return; const requestId = `${++serial.current}`; activeRequests.current.set(requestId,command.type); if(command.type==='GET_TRACE') traceId.current=requestId; if(command.type === 'GET_PREVIEW') latestPreview.current = requestId; const message:WorkerRequest = {...command,requestId,jobId:job.current}; worker.current.postMessage(message,transfer); },[]);
+ const reset = useCallback(() => { worker.current?.terminate(); worker.current = null; setTrace(null);setStartField('');traceId.current='';job.current = ''; activeRequests.current.clear(); latestPreview.current = ''; urls.current.forEach(URL.revokeObjectURL); urls.current.clear(); setLoaded(null);setApplied(null); setPreview(null); setReport(null); setFileName(''); setFileSize(0); setError(''); setBusy(''); setValidation(null); setLeaveGenderBlank(false); setDone(false); setMode('diff'); setSaved(null);setCount(0);setNotice('');setPage('clean'); setChanged(false); setAnomaly(false); setCurrentPage(0); if(input.current) input.current.value = ''; },[]);
  const expireSession = useCallback(() => { reset(); setSignedIn(false); window.location.replace('/auth/login'); },[reset]);
  useEffect(() => {
   let active = true; let pending = false; let expiryTimer: number | undefined;
@@ -92,7 +98,9 @@ function App() {
   if(msg.type==='CLEANING_COMPLETED')latestPreview.current='';
   const pendingCommand=activeRequests.current.get(msg.requestId);
   if (msg.type !== 'PROGRESS' && msg.requestId) activeRequests.current.delete(msg.requestId);
+  if(pendingCommand==='GET_TRACE'&&traceId.current!==msg.requestId)return;
   switch(msg.type) {
+   case 'TRACE_RESULT': setTrace(msg);break;
    case 'FILE_LOADED': setLoaded({sheetName:msg.sheetName ?? '',rowCount:msg.rowCount ?? 0,headers:msg.headers ?? [],warnings:msg.warnings ?? []}); setBusy('正在驗證欄位'); send({type:'VALIDATE_SCHEMA'}); break;
    case 'VALIDATION_RESULT':
     setBusy('');
@@ -104,7 +112,7 @@ function App() {
    case 'PREVIEW_RESULT': setPreview({sourceRows:msg.sourceRows,reasons:msg.reasons,headers:msg.headers ?? [],rows:msg.rows ?? [],total:msg.total ?? 0,page:msg.page ?? 0}); break;
    case 'QUALITY_REPORT': setReport({...msg.report}); break;
    case 'EXPORT_COMPLETED': if(msg.buffer) { const url=URL.createObjectURL(new Blob([msg.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); urls.current.add(url); const a=document.createElement('a'); a.href=url; a.download=msg.fileName; a.click(); URL.revokeObjectURL(url); urls.current.delete(url);setNotice('已要求瀏覽器下載，請查看下載清單。'); } setBusy(''); break;
-   case 'ERROR': if(pendingCommand==='VALIDATE_SCHEMA')setApplied(null);setBusy(''); setError(msg.message ?? '處理失敗，請重新選擇檔案。'); break;
+   case 'ERROR': if(pendingCommand==='GET_TRACE'){setError('無法核對這筆結果，請人工確認原始欄位。');break} if(pendingCommand==='VALIDATE_SCHEMA')setApplied(null);setBusy(''); setError(msg.message ?? '處理失敗，請重新選擇檔案。'); break;
   }
  },[fileName,send]);
  async function load(file:File | undefined) {
@@ -114,6 +122,7 @@ function App() {
  }
  // Keep handler current for file name and display state.
  useEffect(() => {if(worker.current) worker.current.onmessage=onMessage;},[onMessage]);
+ useEffect(()=>{traceId.current='';setTrace(null)},[page,preview])
  const reviewTitle=useRef<HTMLHeadingElement>(null);
  function bottomPage(next:number){
   show({...filters,currentPage:next});
@@ -159,7 +168,7 @@ function App() {
   <header><div className="bar">
    <strong><i>✓</i> 個案資料清洗系統</strong>
    <div className="account"><bdi title={username}>{username||'已登入'}</bdi><span role="timer" className={seconds<=300?'soon':''}>剩餘 {remaining}</span></div>
-   <nav>{admin&&<button disabled={!!busy} onClick={()=>setPage('maintenance')}>系統維護</button>}<button disabled={saving} onClick={()=>leaveSettings()&&setPage('rules')}>清洗規則</button><button disabled={saving} onClick={()=>leaveSettings()&&setPage('about')}>關於系統</button>
+   <nav>{admin&&<button disabled={!!busy} onClick={()=>setPage('maintenance')}>系統維護</button>}<button disabled={saving} onClick={()=>{if(leaveSettings()){setStartField('');setPage('rules')}}}>清洗規則</button><button disabled={saving} onClick={()=>leaveSettings()&&setPage('about')}>關於系統</button>
    <button disabled={saving} onClick={async()=>{if(!leaveSettings())return;reset();try{await endSession()}catch{setError('登出服務暫時無法使用，本次資料已清除，請稍後再試。')}}}>登出</button></nav>
   </div></header>
   <main>
@@ -227,7 +236,7 @@ function App() {
      {preview?<><div className="pager"><button disabled={!currentPage} onClick={()=>show({...filters,currentPage:currentPage-1})}>上一頁</button>
       <span role="status">第 {currentPage+1} 頁，共 {preview.total} 筆</span>
       <button disabled={(currentPage+1)*20>=preview.total} onClick={()=>show({...filters,currentPage:currentPage+1})}>下一頁</button></div>
-      {!preview.total?<p>沒有符合條件的資料。</p>:mode==='diff'?<Differences preview={preview}/>:<DataTable preview={preview} highlightDiff={mode==='all'}/>}{mode==='diff'&&preview.total>20&&<div className="pager">
+      {!preview.total?<p>沒有符合條件的資料。</p>:mode==='diff'?<Differences preview={preview} explain={(sourceRow,field)=>send({type:"GET_TRACE",sourceRow,field})}/>:<DataTable preview={preview} highlightDiff={mode==='all'}/>}{mode==='diff'&&preview.total>20&&<div className="pager">
        <button disabled={!currentPage} onClick={()=>bottomPage(currentPage-1)}>上 20 筆</button>
        <button onClick={()=>{heading.current?.focus();window.scrollTo(0,0)}}>回到下載區</button>
        <button disabled={(currentPage+1)*20>=preview.total} onClick={()=>bottomPage(currentPage+1)}>下 20 筆</button>
@@ -236,12 +245,10 @@ function App() {
     </section>
    </>}
    {page==='quality'&&report&&<Quality report={report} review={()=>{if(!saved)setSaved(filters);show({mode:'diff',currentPage:0,changed:false,anomaly:true})}}/>}
-   {page==='rules'&&<Rules/>}
-   {page==='about'&&<section className="panel"><h2>更新紀錄</h2><p>v1.4.0 新增欄位對照、清洗模擬、Excel 預覽與逐步維護教學。</p><p>v1.3.0 更新範本編輯、版本比較與發布檢查，加入 GitHub 原始碼連結。</p><p>v1.2.1 修正裝置時間偏差造成的登入中斷。v1.2.0 新增範本與版本維護。v1.1.1 顯示登入帳號與倒數，檔名加上「已清洗_」前綴與台北時間戳。v1.1.0 新增逐筆差異、來源列號及品質報告篩選。v1.0.1 修正公式快取、換行及文字編碼。</p>
-    <h2>系統架構</h2><p>Cloudflare Workers 提供網站。登入採共用帳號與 Turnstile。D1 分別保存登入資訊及管理員建立的版本設定與異動紀錄。Cloudflare Access 尚未設定或驗證。瀏覽器背景執行緒負責讀取、清洗與匯出。時區為 Asia/Taipei。</p>
-    <h2>隱私與資料處理</h2><p>名冊不會上傳或寫入網站持久儲存空間。清除、登出或登入到期會終止背景程序並釋放資料參照，無法保證安全覆寫記憶體。已下載的檔案請自行妥善保管。</p>
-    <p>相容性與安全驗收仍在進行，部分數值型態、工作表名稱及日期系統可能有差異。</p></section>}
-   <footer className="line"><small>v1.4.0 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
+   {trace&&page==='results'&&<TraceDialog trace={trace} close={()=>setTrace(null)} learn={field=>{setTrace(null);setStartField(field);setPage('rules')}}/>}
+   {page==='rules'&&<Rules key={startField} applied={applied?.profile??null} startField={startField}/>}
+   {page==='about'&&<About/>}
+   <footer className="line"><small>v1.5.0 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
   </main>
  </div>
 }
@@ -263,7 +270,7 @@ function Quality({report:r,review}:{report:Report;review:()=>void}){
    <p>引擎耗時 {r.durationMs.toFixed(1)} 毫秒，不含讀寫與品質分析。統計下載僅含標準欄位及彙總數據（JSON）。</p>
   </section></>
 }
-function Differences({preview:p}:{preview:Preview}){
+function Differences({preview:p,explain}:{preview:Preview;explain:(row:number,field:string)=>void}){
  return <div>{p.rows.map((row,i)=>{
   const read=(name:string)=>row[name];
   const changes=p.headers.flatMap(key=>{
@@ -274,7 +281,7 @@ function Differences({preview:p}:{preview:Preview}){
    if(before===after)return [];
    return [<div className="delta" key={key}><strong>{key.replace('Clean_','').replace('Extracted_','擷取 · ')}</strong>
     <span>原始　{before==null||before===''?'（原本空白）':String(before)}</span>
-    <span>清洗　{after==null||after===''?'（已清空）':String(after)}</span></div>]
+    <span>清洗　{after==null||after===''?'（已清空）':String(after)}</span><button className="link" aria-label={'查看原因 · 第 '+p.sourceRows[i]+' 列 '+key} onClick={()=>explain(p.sourceRows[i],key)}>查看原因</button></div>]
   });
   return <article key={p.sourceRows[i]}><div className="line"><strong>Excel 第 {p.sourceRows[i]} 列 · {formatCell(read('個案姓名'))}</strong><small>{changes.length?changes.length+' 欄變更':'無變更'}</small></div>
    {!!p.reasons[i]?.length&&<small className="reason">{p.reasons[i].join('、')}</small>}

@@ -202,7 +202,7 @@ test('行動版可以選擇資料與切換頁面', async ({page}) => {
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
  await page.getByRole('button',{name:'清洗規則'}).click();
- await expect(page.getByRole('heading',{name:'Legacy Compatibility Mode'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'清洗規則與操作教學'})).toBeVisible();
  await page.getByRole('button',{name:'資料清洗'}).click();
  await page.locator('#file').setInputFiles(fixture);
  await expect(page.getByText('✓ 欄位驗證通過')).toBeVisible();
@@ -405,13 +405,15 @@ test('清洗規則頁顯示來源、欄位範圍與虛構範例', async ({page})
  await expect(page.getByText('rapidminer-v2.0.0',{exact:false}).first()).toBeVisible();
  await expect(page.getByRole('heading',{name:'清洗範例'})).toBeVisible();
  await expect(page.getByRole('cell',{name:'04-23456789#12'})).toBeVisible();
+ await page.getByRole('button',{name:'算子與技術對照',exact:true}).click();
+ await page.getByRole('button',{name:'算子對照',exact:true}).click();
  await expect(page.getByRole('columnheader',{name:'欄位範圍'})).toBeVisible();
- await expect(page.getByRole('cell',{name:'03 - 清除換行與 Tab'})).toBeVisible();
+ await expect(page.locator('.rules tbody tr').nth(2).locator('td').first().getByText('03 - 清除換行與 Tab',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'關於系統'}).click();
  for (const name of ['更新紀錄','系統架構','隱私與資料處理']) {
   await expect(page.getByRole('heading',{name})).toBeVisible();
  }
- await expect(page.getByText('Cloudflare Access 尚未設定或驗證',{exact:false})).toBeVisible();
+ await expect(page.locator('main')).not.toContainText(/Access/i);
  await page.getByRole('button',{name:'資料清洗'}).click();
  await expect(page.locator('#file')).toBeAttached();
 });
@@ -532,6 +534,8 @@ test('沒有表頭的檔案只顯示驗證錯誤，改選合法檔後才直接�
  await page.locator('#file').setInputFiles(fixture);
  await expect(page.getByRole('cell',{name:/測試甲/}).first()).toBeVisible();
  await page.getByRole('button',{name:'清洗規則'}).click();
+ await page.getByRole('button',{name:'算子與技術對照',exact:true}).click();
+ await page.getByRole('button',{name:'算子對照',exact:true}).click();
  await expect(page.locator('table').last().locator('tbody tr')).toHaveCount(44);
 });
 
@@ -566,7 +570,9 @@ for(const [width,height] of [[1366,768],[390,844],[320,675]]){
   await expect(page.locator('article')).toHaveCount(20);
   await expect(page.getByRole('button',{name:'清除本次資料'})).toBeFocused();
   await page.getByRole('button',{name:'清洗規則'}).click();
-  await page.getByLabel('搜尋規則').fill('全形數字');
+  await page.getByRole('button',{name:'算子與技術對照',exact:true}).click();
+ await page.getByRole('button',{name:'算子對照',exact:true}).click();
+ await page.getByLabel('搜尋規則').fill('全形數字');
   await expect(page.locator('.rules tbody tr')).toHaveCount(10);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  });
@@ -623,6 +629,8 @@ test('頁首保留本機處理、登入狀態和倒數，不顯示驗證提示',
 test('規則手冊可檢索 44 項、展開語法、檢查連線並自查維護步驟',async({page})=>{
  await page.goto('/');
  await page.getByRole('button',{name:'清洗規則'}).click();
+ await page.getByRole('button',{name:'算子與技術對照',exact:true}).click();
+ await page.getByRole('button',{name:'算子對照',exact:true}).click();
  const rows=page.locator('.rules tbody tr');
  await expect(rows).toHaveCount(44);
  await expect(page.locator('.operator > summary').filter({hasText:'正規表示式'})).toHaveCount(36);
