@@ -266,7 +266,7 @@ function App() {
    {trace&&page==='results'&&<TraceDialog trace={trace} close={()=>setTrace(null)} learn={field=>{setTrace(null);setStartField(field);setPage('rules')}}/>}
    {page==='rules'&&<Rules key={startField} applied={applied?.profile??null} startField={startField}/>}
    {page==='about'&&<About/>}
-   <footer className="line"><small>v1.6.0 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
+   <footer className="line"><small>v1.6.1 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
   </main>
  </div>
 }

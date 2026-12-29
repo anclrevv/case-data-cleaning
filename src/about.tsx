@@ -24,7 +24,7 @@ export function About() {
   return (
     <section className="panel about-page" aria-label="系統說明">
       <header className="about-intro">
-        <p className="about-kicker">系統說明 · v1.6.0</p>
+        <p className="about-kicker">系統說明 · v1.6.1</p>
         <h2>從檔案到結果，資料在哪裡處理</h2>
         <p>
           清洗工作在瀏覽器專用背景執行緒完成。網站伺服器只處理網站資源、登入狀態及管理設定請求，不接收名冊檔案。
@@ -43,7 +43,7 @@ export function About() {
             <small>React · TypeScript</small>
           </div>
           <span className="about-arrow" aria-hidden="true">
-            ↕
+            ↔
           </span>
           <div className="about-node about-local">
             <b>瀏覽器 Web Worker</b>
@@ -53,7 +53,10 @@ export function About() {
             <span>登入／範本 API</span>
             <span aria-hidden="true">↕</span>
             <b>網站 Worker</b>
-            <span className="about-split">↙　　　　　　　　　↘</span>
+            <span className="about-split" aria-hidden="true">
+              <span>↙</span>
+              <span>↘</span>
+            </span>
             <div>
               <b>共用登入服務</b>
               <b>D1</b>
@@ -77,28 +80,28 @@ export function About() {
         <h2 id="about-dataflow">隱私與資料處理</h2>
         <ol className="about-steps">
           <li>
-            <b>選取 XLSX</b>
+            <strong>選取 XLSX</strong>
             <span>
               瀏覽器檢查副檔名與 25 MiB 上限，讀取檔案位元組後轉交新建的
               Worker。
             </span>
           </li>
           <li>
-            <b>匯入與核對</b>
+            <strong>匯入與核對</strong>
             <span>
               Worker 驗證 ZIP／OOXML
               結構、大小界線、公式快取與欄位，第一張工作表供清洗使用。
             </span>
           </li>
           <li>
-            <b>清洗與複核</b>
+            <strong>清洗與複核</strong>
             <span>
               Worker
               以規則登錄表處理資料，回傳分頁預覽、來源列號及差異／品質統計。
             </span>
           </li>
           <li>
-            <b>下載結果</b>
+            <strong>下載結果</strong>
             <span>
               Worker 在本機建立 XLSX 位元組，瀏覽器下載完整清洗結果，統計 JSON
               另行下載。
@@ -210,7 +213,11 @@ export function About() {
       >
         <h2 id="about-history">更新紀錄</h2>
         <p>
-          <b>v1.6.0</b> 缺欄時引導選擇來源或範本，提醒整欄空白。手動對應可核對本機樣本，維護頁新增試跑摘要與發布後的操作指引。
+          <b>v1.6.1</b> 修正資料處理步驟的標題重疊與架構圖箭頭錯位。
+        </p>
+        <p>
+          <b>v1.6.0</b>{' '}
+          缺欄時引導選擇來源或範本，提醒整欄空白。手動對應可核對本機樣本，維護頁新增試跑摘要與發布後的操作指引。
         </p>
         <p>
           <b>v1.5.0</b> 新增清洗規則教學中心，Worker 預覽提供來源 Excel

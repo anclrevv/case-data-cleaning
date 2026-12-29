@@ -75,14 +75,12 @@ test('查閱其他版本不改變本次範本或單筆清空原因', async ({ pa
     )
       sent.push(r.method());
   });
-  await page
-    .locator('#file')
-    .setInputFiles({
-      name: 'demo.xlsx',
-      mimeType:
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
-    });
+  await page.locator('#file').setInputFiles({
+    name: 'demo.xlsx',
+    mimeType:
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
+  });
   await page.locator('.mapping summary').click();
   await click('讀取已發布範本');
   await page.getByLabel('使用範本').selectOption('7');
@@ -112,4 +110,40 @@ test('關於系統呈現架構及資料邊界', async ({ page }) => {
   await expect(page.locator('.about-page')).toContainText('系統架構');
   await expect(page.locator('.about-page')).not.toContainText(/Access/i);
   await expect(page.locator('.about-layers')).toContainText('Worker');
+});
+
+test('關於系統的步驟標題與說明不重疊，架構圖不溢出', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '關於系統', exact: true }).click();
+  const steps = page.locator('.about-steps li');
+  await expect(steps).toHaveCount(4);
+  for (const width of [320, 390, 700, 701, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const layout = await steps.evaluateAll((items) =>
+      items.map((item) => {
+        const [title, body] = Array.from(item.children);
+        const a = title.getBoundingClientRect(),
+          b = body.getBoundingClientRect();
+        return (
+          title.scrollHeight <= title.clientHeight + 1 &&
+          title.scrollWidth <= title.clientWidth + 1 &&
+          (a.right <= b.left || a.bottom <= b.top) &&
+          b.bottom <= item.getBoundingClientRect().bottom + 1
+        );
+      }),
+    );
+    expect(layout, '步驟尺寸 ' + width).toEqual([true, true, true, true]);
+    expect(
+      await page
+        .locator('.about-flow')
+        .evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth + 1 &&
+            el.scrollHeight <= el.clientHeight + 1,
+        ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });
