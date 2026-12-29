@@ -1,0 +1,170 @@
+.mapping-ux {
+  min-width: 0;
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.mapping-ux > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.mapping-ux-intro,
+.mapping-ux-empty,
+.mapping-ux-warning {
+  padding: 10px 12px;
+  border-left: 4px solid #3973a8;
+  background: #eef5fb;
+}
+.mapping-ux-guidance {
+  padding-left: 25px;
+}
+.mapping-ux-guidance li {
+  margin-block: 7px;
+}
+.mapping-ux-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.mapping-ux-empty {
+  border-left-color: #a06b12;
+  background: #fff7e8;
+}
+.mapping-ux-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mapping-ux-fields > label,
+.mapping-ux-row > label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+.mapping-ux-fields select {
+  width: 100%;
+  max-width: 440px;
+}
+.mapping-ux-no-select {
+  color: #526675;
+  font-weight: 400;
+}
+.mapping-ux-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #dce4e9;
+  border-radius: 7px;
+}
+.mapping-ux-evidence,
+.mapping-ux-summary {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f3f6f8;
+  overflow-wrap: anywhere;
+}
+.mapping-ux-evidence p,
+.mapping-ux-summary p {
+  margin: 7px 0 0;
+}
+.mapping-ux-evidence ul {
+  margin: 5px 0 0;
+  padding-left: 22px;
+}
+.mapping-ux-warning {
+  border-left-color: #b23c32;
+  background: #fff0ee;
+}
+.mapping-ux-blank,
+.mapping-ux-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mapping-ux-blank input,
+.mapping-ux-confirm input {
+  flex: none;
+  margin-top: 4px;
+}
+.mapping-ux-confirm {
+  padding: 10px 12px;
+  border: 1px solid #b7c9d5;
+  border-radius: 6px;
+  background: #f7fafc;
+}
+@media (max-width: 480px) {
+  .mapping-ux {
+    padding: 9px;
+  }
+  .mapping-ux-actions {
+    align-items: stretch;
+  }
+  .mapping-ux-actions button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+.mapping-ux-guidance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+  padding: 0;
+  border: none;
+  margin: 14px 0;
+}
+.mapping-ux-guidance li {
+  display: block;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #39566a;
+  background: #f1f6fa;
+  font-weight: 400;
+  margin: 0;
+}
+.mapping-ux-guidance strong {
+  display: block;
+  color: #133c54;
+  margin-bottom: 4px;
+}
+.mapping-ux li::after {
+  display: none;
+}
+.mapping-ux .mapping-ux-blank,
+.mapping-ux .mapping-ux-confirm {
+  display: flex;
+  align-items: flex-start;
+}
+.mapping-ux-evidence li {
+  display: list-item;
+  color: #244359;
+  white-space: pre-wrap;
+}
+.mapping-ux-fields .mapping-ux-actions {
+  margin: 0;
+}
+.mapping-ux-evidence span {
+  display: block;
+}
+.mapping-ux-fields > *,
+.mapping-ux-row > * {
+  min-width: 0;
+}
+.mapping-ux:not([open]) {border:0; padding:0; margin-block:6px}
+.mapping-ux .mapping-ux-confirm,.mapping-ux .mapping-ux-blank {flex-wrap:nowrap; gap:8px}
+.mapping-ux .mapping-ux-guidance {gap:8px}
+.empty-columns {display:grid;gap:3px;padding:10px 14px}
+@media(max-width:375px) {
+ .panel .gender-choice {margin:6px 0;padding:8px 10px;font-size:14px}
+ .panel .gender-choice label{padding:4px 0}
+ .panel .empty-columns {font-size:13px;padding:6px 9px;line-height:1.4;margin:6px 0}
+ .panel .mapping-ux:not([open]) {margin:0}
+ .panel:has(.gender-choice) {padding:10px}
+}

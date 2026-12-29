@@ -600,8 +600,8 @@ test('一般人員只能在瀏覽器對應欄位，不能開啟維護區',async(
  const b=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['個案姓名','性別','區別','里別','身分證字號','出生日期','聯絡電話','手機','居住地址','戶籍地址','聯絡人'],['合成甲','','','','','','423456789']]),'合成');
  await page.locator('#file').setInputFiles({name:'合成.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:XLSX.write(b,{type:'buffer',bookType:'xlsx'})});
- await page.locator('.mapping summary').click();
  await page.getByLabel('對應 連絡電話').selectOption('聯絡電話');
+ await page.getByLabel('我已核對來源欄位與目標欄位的意思相同').check();
  await page.getByRole('button',{name:'確認套用'}).click();
  await expect(page.getByText('✓ 欄位驗證通過')).toBeVisible();
  await page.getByRole('button',{name:'開始清洗'}).click();

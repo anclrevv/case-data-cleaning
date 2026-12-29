@@ -2,7 +2,8 @@ import {About} from './about';
 import {TraceDialog} from './trace-dialog';
 import type {RowTrace} from './row-trace';
 import { Rules } from './rule-guide';
-import {Maintenance,MappingForm} from './maintenance';
+import {Maintenance} from './maintenance';
+import {MappingForm} from './mapping-form';
 import type {Active,Mapping} from './templates';
 import {timestamp} from './download';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -10,7 +11,7 @@ import { createRoot } from 'react-dom/client';
 import './style.css';
 import { checkSession, logout as endSession } from './auth-client/session';
 import registry from './rmp-rules.json' with { type: 'json' };
-import type { QualityReport, SchemaValidation, WorkerRequest, WorkerResponse } from './worker-protocol';
+import type { QualityReport, ColumnCheck, SchemaValidation, WorkerRequest, WorkerResponse } from './worker-protocol';
 import { sourceColumn } from './worker-metrics';
 
 type Page = 'maintenance' | 'clean' | 'results' | 'quality' | 'rules' | 'about';
@@ -36,6 +37,7 @@ function safeQualityReport(report: Record<string,unknown>) {
 type View = 'diff'|'original'|'clean'|'all';
 type Filters = {mode:View; currentPage:number; changed:boolean; anomaly:boolean};
 function App() {
+ const [showProfileHelp,setShowProfileHelp]=useState(false);
  const [mappingPending,setMappingPending]=useState(false);
  const [modified,setModified]=useState(false);
  const [saving,setSaving]=useState(false);
@@ -57,12 +59,12 @@ function App() {
  const [sessionReady,setSessionReady] = useState(false); const [signedIn,setSignedIn] = useState(false);
  const [page,setPage] = useState<Page>('clean'); const [loaded,setLoaded] = useState<Loaded | null>(null); const [preview,setPreview] = useState<Preview | null>(null); const [report,setReport] = useState<Report | null>(null);
  const [fileName,setFileName] = useState(''); const [fileSize,setFileSize] = useState(0); const [error,setError] = useState(''); const [busy,setBusy] = useState(''); const [done,setDone] = useState(false); const [mode,setMode] = useState<View>('diff'); const [currentPage,setCurrentPage] = useState(0); const [changed,setChanged] = useState(false); const [anomaly,setAnomaly] = useState(false);
- const [validation, setValidation] = useState<SchemaValidation | null>(null);
+ const [validation, setValidation] = useState<(SchemaValidation & ColumnCheck) | null>(null);
  const [leaveGenderBlank, setLeaveGenderBlank] = useState(false);
  const valid = validation && (!validation.errors.length || (validation.canLeaveGenderBlank && leaveGenderBlank));
  const worker = useRef<Worker | null>(null); const workerReady = useRef(false); const job = useRef(''); const serial = useRef(0); const activeRequests = useRef(new Map<string,string>()); const latestPreview = useRef(''); const urls = useRef(new Set<string>()); const input = useRef<HTMLInputElement>(null);
  const send = useCallback((command:WorkerCommand, transfer:Transferable[] = []) => { if (!worker.current) return; const requestId = `${++serial.current}`; activeRequests.current.set(requestId,command.type); if(command.type==='GET_TRACE') traceId.current=requestId; if(command.type === 'GET_PREVIEW') latestPreview.current = requestId; const message:WorkerRequest = {...command,requestId,jobId:job.current}; worker.current.postMessage(message,transfer); },[]);
- const reset = useCallback(() => { worker.current?.terminate(); worker.current = null; setTrace(null);setStartField('');traceId.current='';job.current = ''; activeRequests.current.clear(); latestPreview.current = ''; urls.current.forEach(URL.revokeObjectURL); urls.current.clear(); setLoaded(null);setApplied(null); setPreview(null); setReport(null); setFileName(''); setFileSize(0); setError(''); setBusy(''); setValidation(null); setLeaveGenderBlank(false); setDone(false); setMode('diff'); setSaved(null);setCount(0);setNotice('');setPage('clean'); setChanged(false); setAnomaly(false); setCurrentPage(0); if(input.current) input.current.value = ''; },[]);
+ const reset = useCallback(() => { worker.current?.terminate(); worker.current = null; setTrace(null);setStartField('');traceId.current='';job.current = ''; activeRequests.current.clear(); latestPreview.current = ''; urls.current.forEach(URL.revokeObjectURL); urls.current.clear(); setLoaded(null);setApplied(null);setMappingPending(false);setShowProfileHelp(false); setPreview(null); setReport(null); setFileName(''); setFileSize(0); setError(''); setBusy(''); setValidation(null); setLeaveGenderBlank(false); setDone(false); setMode('diff'); setSaved(null);setCount(0);setNotice('');setPage('clean'); setChanged(false); setAnomaly(false); setCurrentPage(0); if(input.current) input.current.value = ''; },[]);
  const expireSession = useCallback(() => { reset(); setSignedIn(false); window.location.replace('/auth/login'); },[reset]);
  useEffect(() => {
   let active = true; let pending = false; let expiryTimer: number | undefined;
@@ -105,7 +107,7 @@ function App() {
    case 'VALIDATION_RESULT':
     setBusy('');
     if (!msg.errors.length) send({type:'GET_PREVIEW',page:0,pageSize:20,mode:'original'});
-    setValidation({errors: msg.errors, canLeaveGenderBlank: msg.canLeaveGenderBlank});
+    setValidation({errors: msg.errors, canLeaveGenderBlank: msg.canLeaveGenderBlank, emptyColumns:msg.emptyColumns, samples:msg.samples});
     break;
    case 'PROGRESS': { const label:Record<string,string> = {read:'正在讀取檔案',validate:'正在驗證欄位',clean:'正在清洗資料',export:'正在產生 XLSX'}; const stage=label[msg.stage ?? ''] ?? '正在處理，請稍候'; setBusy(msg.total ? `${stage}：${msg.completed ?? 0} / ${msg.total}` : stage); break; }
    case 'CLEANING_COMPLETED': setBusy(''); setCount(msg.rowCount);setDone(true); setPage('results'); send({type:'GET_PREVIEW',page:0,pageSize:20,mode:'all'}); send({type:'GET_QUALITY_REPORT'}); break;
@@ -148,9 +150,19 @@ function App() {
   if((valid||done)&&!window.confirm('換檔將清除目前的資料和結果，確定要換檔嗎？'))return;
   if(expires<=performance.now()){expireSession();return}
   void load(file);
+  if(showProfileHelp)setShowProfileHelp(true);
  }
  function leaveSettings(){
   return !saving&&(!modified||window.confirm('離開將放棄尚未儲存的範本變更，確定離開嗎？'));
+ }
+ function usePublished(){
+  if(!leaveSettings())return;
+  if(done||applied){
+   if(!window.confirm('改用新範本需重新選檔，將清除目前檔案與結果。若尚未下載，請先取消並回到清洗結果。確定要繼續嗎？'))return;
+   reset();
+  }
+  setShowProfileHelp(true);
+  setPage('clean');
  }
  function clear(){
   if(busy||window.confirm('確定清除本次資料？尚未下載的結果將無法復原。'))reset();
@@ -186,20 +198,21 @@ function App() {
    <input hidden ref={input} id="file" type="file" accept=".xlsx" onChange={e=>{replace(e.target.files?.[0]);e.target.value=''}}/>
    {error&&<div className="error" role="alert">{error}</div>}
    {busy&&<div className="line panel"><span role="status">{busy}…</span><button onClick={clear}>中止並清除</button></div>}
-   {admin&&page==='maintenance'&&<Maintenance modified={setModified} saving={setSaving}/>}
+   {admin&&page==='maintenance'&&<Maintenance modified={setModified} saving={setSaving} onUse={usePublished}/>}
    {applied&&(page==='clean'||reviewing||page==='quality')&&<div className="import-info">
     <strong>{applied.profile?applied.profile.config.name+' · v'+applied.profile.id:'本次欄位對應'}</strong>
     {Object.entries(applied.mapping).map(([target,source])=><span key={target}>　{source} → {target}</span>)}
     {applied.blank.length>0&&<p>已確認留空：{applied.blank.join('、')}</p>}
    </div>}
    {page==='clean'&&<section className="panel">
+    {showProfileHelp&&!applied&&<div role="status" className="import-info"><strong>使用剛發布的範本</strong><p>{!fileName?'先選擇 Excel。':''}展開「欄位對應與已發布範本」，按「讀取已發布範本」，選擇發布的版本並確認套用。</p></div>}
     {!fileName?<><div className="dropzone">
      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M11 4H29L39 14V42H11Z M29 4V14H39 M17 26L24 19L31 26M24 19V36"/></svg>
      <h2>拖放 Excel 檔案至此</h2><small>僅限 XLSX · 上限 25 MB · 讀取第一張工作表</small>
      <button className="button" onClick={()=>input.current?.click()}>選擇檔案</button>
     </div><p>檔案只在這台裝置處理。預覽會直接顯示個人資料，請留意周遭環境。</p>
     <details><summary>檔案格式與欄位要求</summary>
-    <p>第一列請填寫欄名，順序不限。必要欄位為個案姓名、性別、區別、里別、身分證字號、出生日期、連絡電話、手機、居住地址、戶籍地址、聯絡人。僅缺性別時可選擇留空。</p>
+    <p>第一列請填寫欄名，順序不限。標準欄位為個案姓名、性別、區別、里別、身分證字號、出生日期、連絡電話、手機、居住地址、戶籍地址、聯絡人。原始流程只允許缺少性別時直接確認留空。其他缺欄可對應同義欄位，或選用允許該欄留空的已發布範本。個案姓名必須提供。</p>
     <p>移除尾端全空白列，保留其餘資料和額外欄位。公式只讀取儲存的結果，請先重算並儲存。含超連結、巨集、外部連結、內嵌物件或首張表含合併儲存格的檔案無法匯入。</p></details></>:
     <><div className="line"><div><strong>{fileName}</strong><small>{(fileSize/1048576).toFixed(2)} MB {loaded&&`· ${loaded.sheetName} · ${loaded.rowCount} 列 · ${loaded.headers.length} 欄`}</small></div>
      <button disabled={!!busy} onClick={()=>input.current?.click()}>重新選檔</button></div>
@@ -210,8 +223,13 @@ function App() {
        if(e.target.checked)getPreview(0,'original');
        else{latestPreview.current='';setPreview(null)}
       }}/>本次將性別留空並繼續</label></div>:
-      <div className="error" role="alert"><strong>欄位驗證未通過</strong>{validation.errors.map(issue=><div key={issue}>{issue}</div>)}可在下方對應欄位，或修正工作表第一列後重新選檔。</div>)}
-     {loaded&&validation&&!applied&&<MappingForm pending={setMappingPending} headers={loaded.headers} disabled={!!busy} apply={apply=>{
+      mappingPending||applied?<p role="status" className="import-info">{applied?'正在核對欄位設定…':'請核對下方設定，確認套用後才能開始清洗。'}</p>:
+      <div className="error" role="alert"><strong>欄位驗證未通過</strong>{validation.errors.map(issue=><div key={issue}>{issue}</div>)}{validation.errors.some(issue=>issue.includes('覆寫'))&&'請改選未清洗的原始檔案。'}</div>)}
+     {loaded&&validation&&validation.emptyColumns.length>0&&<aside className="warning empty-columns" aria-label="整欄空白提醒">
+      <strong>{validation.emptyColumns.join('、')}　{loaded.rowCount}/{loaded.rowCount} 筆空白</strong>
+      <span>請確認是否漏匯，若要留空可繼續。</span>
+     </aside>}
+     {loaded&&validation&&!applied&&<MappingForm samples={validation.samples} rowCount={loaded.rowCount} reselect={()=>input.current?.click()} pending={setMappingPending} headers={loaded.headers} disabled={!!busy} apply={apply=>{
       setPreview(null);latestPreview.current='';setError('');setLeaveGenderBlank(false);setBusy('正在核對欄位');
       setApplied(apply);send({type:'VALIDATE_SCHEMA',apply});
      }}/>}
@@ -248,7 +266,7 @@ function App() {
    {trace&&page==='results'&&<TraceDialog trace={trace} close={()=>setTrace(null)} learn={field=>{setTrace(null);setStartField(field);setPage('rules')}}/>}
    {page==='rules'&&<Rules key={startField} applied={applied?.profile??null} startField={startField}/>}
    {page==='about'&&<About/>}
-   <footer className="line"><small>v1.5.0 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
+   <footer className="line"><small>v1.6.0 · {registry.version}</small><a className="repo" href="https://github.com/anclrevv/case-data-cleaning" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub 原始碼 ↗</a>{fileName&&!busy&&page!=='maintenance'&&<button className="danger" onClick={clear}>{done?'清除本次資料':'清除資料'}</button>}</footer>
   </main>
  </div>
 }

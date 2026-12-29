@@ -24,7 +24,7 @@ export function About() {
   return (
     <section className="panel about-page" aria-label="系統說明">
       <header className="about-intro">
-        <p className="about-kicker">系統說明 · v1.5.0</p>
+        <p className="about-kicker">系統說明 · v1.6.0</p>
         <h2>從檔案到結果，資料在哪裡處理</h2>
         <p>
           清洗工作在瀏覽器專用背景執行緒完成。網站伺服器只處理網站資源、登入狀態及管理設定請求，不接收名冊檔案。
@@ -209,6 +209,9 @@ export function About() {
         aria-labelledby="about-history"
       >
         <h2 id="about-history">更新紀錄</h2>
+        <p>
+          <b>v1.6.0</b> 缺欄時引導選擇來源或範本，提醒整欄空白。手動對應可核對本機樣本，維護頁新增試跑摘要與發布後的操作指引。
+        </p>
         <p>
           <b>v1.5.0</b> 新增清洗規則教學中心，Worker 預覽提供來源 Excel
           列號與逐筆追溯原因，並補充系統架構及資料邊界說明。

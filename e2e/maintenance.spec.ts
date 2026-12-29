@@ -140,7 +140,7 @@ test('無標準欄時先確認標題列，再套用全別名範本', async ({ pa
   await page
     .getByRole('button', { name: '確認第一列是標題，手動對應' })
     .click();
-  await page.locator('.mapping summary').click();
+  await expect(page.locator('.mapping summary')).toBeVisible();
   await page.getByRole('button', { name: '讀取已發布範本' }).click();
   await page.getByLabel('使用範本').selectOption('1');
   await page.getByRole('button', { name: '確認套用' }).click();
@@ -226,14 +226,12 @@ test('本機欄位試配先確認標題，通用別名明確加入後才會列�
     XLSX.utils.aoa_to_sheet([headers, ['合成內容不外傳']]),
     '測試',
   );
-  await page
-    .getByLabel('選擇欄位測試檔')
-    .setInputFiles({
-      name: '本機非公開.xlsx',
-      mimeType:
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
-    });
+  await page.getByLabel('選擇欄位測試檔').setInputFiles({
+    name: '本機非公開.xlsx',
+    mimeType:
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
+  });
   const confirm = page.getByRole('button', {
     name: '確認第一列是標題，顯示對照',
   });
@@ -283,4 +281,64 @@ test('簡易模式逐步試算與單欄地址群組停用', async ({ page }) => 
   await page.locator('.sr-rule summary').click();
   await page.getByRole('button', { name: '恢復這組預設' }).click();
   await expect(page.locator('.sr-diff strong').last()).toHaveText('虛構街12號');
+});
+
+test('即使範本設定建檔日期為別名，仍須核對，切換版本會撤銷確認', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 675 });
+  const headers = requiredColumns.map((c) =>
+    c === '出生日期' ? '建檔日期' : c,
+  );
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    book,
+    XLSX.utils.aoa_to_sheet([
+      headers,
+      headers.map((c) =>
+        c === '個案姓名' ? '演練甲' : c === '建檔日期' ? '2026-05-01' : '',
+      ),
+    ]),
+    '合成',
+  );
+  await page.route('**/api/profiles', (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: 1,
+          key: 'x',
+          config: {
+            ...baseline(),
+            name: '錯誤別名測試',
+            aliases: { 出生日期: ['建檔日期'] },
+          },
+        },
+      ],
+    }),
+  );
+  await page.goto('/');
+  await page
+    .locator('#file')
+    .setInputFiles({
+      name: 'test.xlsx',
+      mimeType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
+    });
+  await page.getByRole('button', { name: '讀取已發布範本' }).click();
+  const picker = page.getByLabel('使用範本');
+  await picker.selectOption('1');
+  const verify = page.getByLabel('我已核對來源欄位與目標欄位的意思相同');
+  const apply = page.getByRole('button', { name: '確認套用' });
+  await expect(page.locator('.mapping-ux-warning')).toBeVisible();
+  await expect(apply).toBeDisabled();
+  await verify.check();
+  await expect(apply).toBeEnabled();
+  await picker.selectOption('0');
+  await picker.selectOption('1');
+  await expect(verify).not.toBeChecked();
+  await expect(apply).toBeDisabled();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
 });

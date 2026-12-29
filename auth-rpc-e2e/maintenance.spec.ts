@@ -42,7 +42,7 @@ test('管理員試跑發布、原始欄位對應、凍結版本、還原及資�
     .click();
   await page.locator('details[open]').getByLabel('Clean_手機').uncheck();
   await click('儲存草稿');
-  await expect(page.getByText(/草稿完成/)).toBeVisible();
+  await expect(page.getByText(/^草稿完成，版本/)).toBeVisible();
   await expect(page.getByRole('button', { name: '發布此版本' })).toBeDisabled();
   await click('試跑合成資料');
   await expect(page.getByText(/已驗證 3 筆/)).toBeVisible();
@@ -100,7 +100,7 @@ test('管理員試跑發布、原始欄位對應、凍結版本、還原及資�
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       buffer: XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }),
     });
-  await page.locator('.mapping summary').click();
+  await expect(page.locator('.mapping summary')).toBeVisible();
   await click('讀取已發布範本');
   await page.getByLabel('使用範本').selectOption({ index: 1 });
   await expect(page.getByLabel('對應 手機')).toHaveValue('行動電話');
@@ -115,7 +115,7 @@ test('管理員試跑發布、原始欄位對應、凍結版本、還原及資�
   await expect(page.getByText(/還原為草稿完成/)).toBeVisible();
   await page.getByLabel('發布後啟用').uncheck();
   await click('儲存草稿');
-  await expect(page.getByText(/草稿完成/)).toBeVisible();
+  await expect(page.getByText(/^草稿完成，版本/)).toBeVisible();
   await click('試跑合成資料');
   page.once('dialog', (d) => d.accept());
   await click('發布此版本');

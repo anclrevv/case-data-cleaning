@@ -13,11 +13,12 @@ export type WorkerRequest =
   | { requestId: string; jobId: string; type: 'RESET' };
 
 export type SchemaValidation = ReturnType<typeof assessSchema>;
+export type ColumnCheck = { emptyColumns: string[]; samples: Record<string, string[]> };
 export type QualityReport = { blankSourceColumns: string[]; input: { rowCount: number; columnCount: number; missingByColumn: Record<string, number> }; output: { rowCount: number; columnCount: number; missingByColumn: Record<string, number> }; rules: RuleStat[]; changedRows: number; changedCells: number; changedColumns: string[]; changedColumnCount: number; anomalyRows:number; extractionMisses:number; invalidPhoneCleared: number; rowRetention: number | null; rowRetentionDefinition: 'outputRows/inputRows; null when inputRows is zero'; durationMs: number; emptyInputRows: number; removedTrailingRows: number; generatedAt: string; rulesVersion: string };
 export type WorkerResponse =
   | { type: 'READY' }
   | { requestId: string; jobId: string; type: 'FILE_LOADED'; fileName: string; sheetName: string; rowCount: number; headers: string[]; warnings: string[] }
-  | ({ requestId: string; jobId: string; type: 'VALIDATION_RESULT' } & SchemaValidation)
+  | ({ requestId: string; jobId: string; type: 'VALIDATION_RESULT' } & SchemaValidation & ColumnCheck)
   | { requestId: string; jobId: string; type: 'CLEANING_COMPLETED'; rowCount: number; columns: string[]; stats: RuleStat[] }
   | { requestId: string; jobId: string; type: 'PREVIEW_RESULT'; sourceRows:number[]; reasons:string[][]; headers: string[]; rows: Row[]; total: number; page: number; mode: 'original' | 'clean' | 'all' }
   | { requestId: string; jobId: string; type: 'TRACE_RESULT'; sourceRow: number; field: string; steps: { order:number; field:string; before:Cell; after:Cell }[]; reason:string }

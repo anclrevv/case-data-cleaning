@@ -1,13 +1,14 @@
 /// <reference lib="webworker" />
 import {mapWorkbook,validateProfile,baseline,type Active} from './templates.ts';
 import { cleanedFilename } from './download.ts';
-import { assessSchema, cleanRows, type Row } from './engine';
+import { assessSchema, requiredColumns, cleanRows, type Row } from './engine';
 import { exportWorkbook, parseWorkbook, type WorkbookFormatMetadata } from './xlsx-io';
 import type { LegacyRuleText } from './xlsx-escape';
 import type { QualityReport, WorkerRequest, WorkerResponse } from './worker-protocol';
 import registry from './rmp-rules.json' with { type: 'json' };
 import { compareRows, quality, selectPreviewRows } from './worker-metrics';
 import { traceRow } from './row-trace';
+import { inspectColumns } from './column-check';
 
 type Dataset = {raw:import("./xlsx-io.ts").ParsedWorkbook;profile?:Active|null;blank?:string[]; leaveGenderBlank?:boolean; misses?:Set<number>; delta?: ReturnType<typeof compareRows>; anomalyIndexes?: number[]; fileName: string; headers: string[]; inputRows: Row[]; legacyRuleText: LegacyRuleText; formatMetadata: WorkbookFormatMetadata; rows?: Row[]; columns?: string[]; stats?: ReturnType<typeof cleanRows>['stats']; contactExtractionClearedIndexes?: number[]; removedTrailingRows?: number; blankSourceColumns?: string[]; durationMs?: number };
 function reasonsFor(data:Dataset, index:number) {
@@ -73,7 +74,7 @@ ctx.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           const mapped=mapWorkbook(dataset.raw,profile?validateProfile(profile.config):baseline(),mapping,blank);
           dataset={...dataset,...mapped,inputRows:mapped.rows,rows:undefined,profile};
         }
-        reply({ ...base, type: 'VALIDATION_RESULT', ...assessSchema([...dataset.headers,...(dataset.blank??[])]) });
+        reply({ ...base, type: 'VALIDATION_RESULT', ...assessSchema([...dataset.headers,...(dataset.blank??[])]), ...inspectColumns(dataset.headers, dataset.inputRows, requiredColumns, dataset.blank) });
         break;
       }
       case 'START_CLEANING': {

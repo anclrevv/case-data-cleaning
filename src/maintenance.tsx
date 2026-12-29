@@ -4,15 +4,11 @@ import { SimpleRules } from './simple-rules';
 import { OrderEditor } from './order-editor';
 import { ComparePanel } from './compare-panel';
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { requiredColumns } from './engine';
-import { profiles, history, RefreshRequired } from './auth-client/settings';
+import { history, RefreshRequired } from './auth-client/settings';
 import {
   baseline,
   validateProfile,
-  suggestions,
   exercise,
-  type Active,
-  type Mapping,
   type Profile,
   type Revision,
 } from './templates';
@@ -20,191 +16,9 @@ import {
 function message(e: unknown) {
   return e instanceof Error ? e.message : '設定操作失敗';
 }
-export function MappingForm({
-  headers,
-  disabled,
-  apply,
-  pending,
-}: {
-  pending: (b: boolean) => void;
-  headers: string[];
-  disabled: boolean;
-  apply: (input: {
-    profile: Active | null;
-    mapping: Mapping;
-    blank: string[];
-  }) => void;
-}) {
-  const [list, setList] = useState<Active[]>();
-  const [reading, setReading] = useState(false);
-  const [confirmed, confirmHeader] = useState(false);
-  const [profile, choose] = useState<Active | null>(null);
-  const [mapping, map] = useState<Mapping>({});
-  const [blank, leave] = useState<string[]>([]);
-  const [error, warn] = useState('');
-  const edited =
-    !!profile || Object.keys(mapping).length > 0 || blank.length > 0;
-  useEffect(() => {
-    pending(edited || reading);
-    return () => pending(false);
-  }, [pending, edited, reading]);
-  const missing = requiredColumns.filter((c) => !headers.includes(c));
-  const extras = headers.filter((c) => !requiredColumns.includes(c));
-  if (headers.some((h) => /^(Clean|Extracted)_/.test(h))) return null;
-  if (!confirmed && missing.length === requiredColumns.length)
-    return (
-      <div className="mapping">
-        <p>
-          第一列沒有任何標準欄名。請先確認這是標題列，以免把第一筆資料當作欄名。
-        </p>
-        <button disabled={disabled} onClick={() => confirmHeader(true)}>
-          確認第一列是標題，手動對應
-        </button>
-      </div>
-    );
-  const cfg = profile?.config ?? baseline();
-  const ready =
-    missing.every((c) => mapping[c] || blank.includes(c)) &&
-    new Set(Object.values(mapping)).size === Object.keys(mapping).length;
-  return (
-    <details className="mapping">
-      <summary>欄位對應與已發布範本{edited ? ' · 尚未套用' : ''}</summary>
-      <p>
-        這次的手動對應不會寫入範本。如需下次自動辨識，請管理員在「系統維護」新增通用別名。可手動對應來源欄名，輸出會改用標準欄名。未指定的額外欄位照原順序保留。確認後如需重選，請重新選檔。
-      </p>
-      <button
-        disabled={disabled || reading}
-        onClick={async () => {
-          if (edited && !confirm('讀取清單會重設尚未套用的對應，確定繼續？'))
-            return;
-          setReading(true);
-          try {
-            setList(await profiles());
-            choose(null);
-            map({});
-            leave([]);
-            warn('');
-          } catch (e) {
-            warn(message(e));
-          } finally {
-            setReading(false);
-          }
-        }}
-      >
-        {reading ? '正在讀取…' : '讀取已發布範本'}
-      </button>
-      <fieldset disabled={reading || disabled}>
-        {error && <p role="alert">{error}</p>}
-        {list &&
-          (!list.length ? (
-            <p>尚無已啟用的範本，可手動對應。</p>
-          ) : (
-            <label>
-              使用範本
-              <select
-                value={profile?.id ?? 0}
-                onChange={(e) => {
-                  const next =
-                    list.find((r) => r.id === Number(e.target.value)) ?? null;
-                  choose(next);
-                  map(suggestions(headers, next?.config ?? baseline()));
-                  leave([]);
-                }}
-              >
-                <option value="0">原始 RapidMiner</option>
-                {list.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.config.name} · v{r.id}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        {profile && (
-          <p>
-            修改 {Object.values(cfg.excluded).filter((x) => x.length).length}{' '}
-            條規則範圍 ·{' '}
-            {cfg.order.join() === baseline().order.join()
-              ? '標準欄序'
-              : '自訂欄序'}
-          </p>
-        )}
-        {missing.map((c) => (
-          <div className="filters" key={c}>
-            <label>
-              {c}
-              <select
-                aria-label={'對應 ' + c}
-                value={mapping[c] ?? ''}
-                disabled={blank.includes(c)}
-                onChange={(e) => {
-                  const next = { ...mapping };
-                  if (e.target.value) next[c] = e.target.value;
-                  else delete next[c];
-                  map(next);
-                }}
-              >
-                <option value="">請選擇來源欄</option>
-                {extras.map((x) => (
-                  <option
-                    key={x}
-                    disabled={
-                      Object.values(mapping).includes(x) && mapping[c] !== x
-                    }
-                  >
-                    {x}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {cfg.optional.includes(c) && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={blank.includes(c)}
-                  onChange={(e) => {
-                    const next = { ...mapping };
-                    delete next[c];
-                    map(next);
-                    leave(
-                      e.target.checked
-                        ? [...blank, c]
-                        : blank.filter((k) => k !== c),
-                    );
-                  }}
-                />
-                {c}本次留空
-              </label>
-            )}
-            {headers.filter((x) => cfg.aliases[c]?.includes(x)).length > 1 && (
-              <small>符合多個別名，請人工確認。</small>
-            )}
-          </div>
-        ))}
-        <button
-          disabled={!ready || disabled || (!profile && !missing.length)}
-          onClick={() => apply({ profile, mapping, blank })}
-        >
-          確認套用
-        </button>
-        {edited && (
-          <button
-            onClick={() => {
-              choose(null);
-              map({});
-              leave([]);
-            }}
-          >
-            取消對應
-          </button>
-        )}
-      </fieldset>
-    </details>
-  );
-}
-
 import { changes, controls, fieldIssues } from './profile-review';
 import { notes } from './operator-guide';
+import './maintenance-steps.css';
 
 const labels = { draft: '草稿', publish: '發布', restore: '還原為草稿' };
 const sections = [
@@ -361,9 +175,11 @@ function OperatorEditor({
 export function Maintenance({
   modified,
   saving,
+  onUse,
 }: {
   modified: (v: boolean) => void;
   saving: (v: boolean) => void;
+  onUse?: () => void;
 }) {
   const [list, setList] = useState<Revision[]>([]);
   const [key, setKey] = useState(newKey);
@@ -432,6 +248,19 @@ export function Maintenance({
         : tested
           ? '已試跑'
           : '草稿';
+  const stage =
+    !validName || issueCount || (!dirty && !current)
+      ? 0
+      : dirty
+        ? 1
+        : current?.action === 'publish'
+          ? 4
+          : tested
+            ? 3
+            : 2;
+  const aliasChecks = Object.entries(cfg.aliases).flatMap(([target, names]) =>
+    names.map((name) => '「' + name + '」→「' + target + '」'),
+  );
   const canPublish =
     !blocked &&
     !trialError &&
@@ -602,6 +431,23 @@ export function Maintenance({
             {status}
           </p>
         )}
+        {current?.action === 'publish' && !dirty && (
+          <div className="after-publish">
+            {cfg.enabled ? (
+              <>
+                <strong>
+                  已發布並啟用。使用者仍需在資料清洗頁讀取範本、選擇版本並確認套用。
+                </strong>
+                {onUse && <button onClick={onUse}>回到資料清洗</button>}
+              </>
+            ) : (
+              <strong>已發布並停用。使用者不會在資料清洗頁看到此範本。</strong>
+            )}
+            <p>
+              結果不符時，到「異動紀錄」還原先前版本為草稿，再試跑並發布。已下載檔案不變。
+            </p>
+          </div>
+        )}
         {blocked && (
           <p className="warning">
             已暫停寫入，請先重新讀取。尚未儲存的內容可在下方檢視。
@@ -665,6 +511,9 @@ export function Maintenance({
               <div>
                 <small>{published ? '較現行版' : '較原始流程'}</small>
                 <strong>{diff.length} 項差異</strong>
+                {diff.some((row) => row.label === '範本名稱') && (
+                  <small>含範本名稱 1 項</small>
+                )}
               </div>
             </div>
             <div className="edit-name">
@@ -706,6 +555,34 @@ export function Maintenance({
       </div>
       {initial && (
         <fieldset disabled={busy} className="work-area" key={key}>
+          <ol className="maintenance-steps" aria-label="維護發布進度">
+            {[
+              '編輯設定',
+              '儲存草稿',
+              '試跑合成資料',
+              cfg.enabled ? '發布範本' : '發布停用',
+            ].map((label, index) => {
+              const stateLabel =
+                index < stage ? '完成' : index === stage ? '目前' : '待完成';
+              return (
+                <li
+                  key={label}
+                  className={
+                    stateLabel === '完成'
+                      ? 'done'
+                      : stateLabel === '目前'
+                        ? 'current'
+                        : ''
+                  }
+                  aria-current={stateLabel === '目前' ? 'step' : undefined}
+                >
+                  <span>{index + 1}</span>
+                  {label}
+                  <small>{stateLabel}</small>
+                </li>
+              );
+            })}
+          </ol>
           <div className="panel work-body" tabIndex={-1} ref={body}>
             {tab === -1 ? (
               <Start open={navigate} />
@@ -789,7 +666,7 @@ export function Maintenance({
                       與{published ? '現行 v' + published.id : '原始流程'}比較
                     </h3>
                     <small>
-                      已調整 {offCount} 條規則，其中 {disabledCount}{' '}
+                      這份範本共調整 {offCount} 條規則，其中 {disabledCount}{' '}
                       條完全停用。欄序與別名請依下列設定差異核對。
                     </small>
                     <Review rows={diff} />
@@ -806,18 +683,14 @@ export function Maintenance({
                       <li className={validName ? 'pass' : 'attention'}>
                         {validName ? '✓ 範本名稱有效' : '請填寫上方的範本名稱'}
                       </li>
-                      {[
-                        Object.values(cfg.aliases).flat().length +
-                          ' 個別名對應',
-                        cfg.optional.length + ' 個選填欄缺少時留空',
-                        '原始值、筆數與 25 欄順序',
-                        '清洗流程與輸出結果',
-                      ].map((item) => (
-                        <li key={item} className={tested ? 'pass' : ''}>
-                          {tested ? '✓ 已驗證 ' : '待試跑 · '}
-                          {item}
-                        </li>
-                      ))}
+                      {['原始值、筆數與 25 欄順序', '清洗流程與輸出結果'].map(
+                        (item) => (
+                          <li key={item} className={tested ? 'pass' : ''}>
+                            {tested ? '✓ 已驗證 ' : '待試跑 · '}
+                            {item}
+                          </li>
+                        ),
+                      )}
                       {diff.length > 0 && (
                         <li className="attention">
                           請核對上方 {diff.length} 項設定差異
@@ -854,8 +727,45 @@ export function Maintenance({
                       <>
                         <p className="ok">
                           已驗證 {tested.length}{' '}
-                          筆合成案例的欄序、筆數及原始值。請確認以下差異。
+                          筆合成資料。請分別核對欄位設定與清洗結果。
                         </p>
+                        <section
+                          className="trial-summary"
+                          aria-label="試跑摘要"
+                        >
+                          <article>
+                            <h4>設定檢查</h4>
+                            <p>
+                              {aliasChecks.length
+                                ? '已驗證別名對應 ' + aliasChecks.join('、')
+                                : '未設定別名。'}
+                            </p>
+                            <p>
+                              {cfg.optional.length
+                                ? '已驗證缺欄留空 ' +
+                                  cfg.optional.join('、') +
+                                  '。試跑時一併移除這些欄位。'
+                                : '沒有允許留空的欄位。'}
+                            </p>
+                            <small>請確認別名的意思與標準欄名相同。</small>
+                          </article>
+                          <article>
+                            <h4>清洗結果</h4>
+                            <p>
+                              {tested.some((r) => r.changes.length)
+                                ? '共有 ' +
+                                  tested.reduce(
+                                    (n, r) => n + r.changes.length,
+                                    0,
+                                  ) +
+                                  ' 格內容改變，請核對下方差異。'
+                                : '完整資料的清洗值沒有改變。'}
+                            </p>
+                            <small>
+                              這組資料已有全部標準欄位。別名和缺欄留空會另外測試，不計入儲存格變更數。
+                            </small>
+                          </article>
+                        </section>
                         {tested.map((x) => (
                           <article key={x.name}>
                             {x.name} · {x.changes.length} 格變更

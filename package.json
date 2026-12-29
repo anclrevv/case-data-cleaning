@@ -1,6 +1,6 @@
 {
   "name": "case-data-cleaning",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
     "test:worker-boundary": "playwright test --config playwright.worker.config.ts",
     "test:worker-session": "playwright test --config playwright.worker-session.config.ts",
     "test:local-auth-rpc": "node scripts/test-local-auth-rpc.mjs",
-    "test:auth-rpc-e2e": "playwright test --config playwright.auth-rpc.config.ts",
+    "test:auth-rpc-e2e": "playwright test --config playwright.auth-rpc.config.ts --grep-invert @onboarding && playwright test --config playwright.auth-rpc.config.ts --grep @onboarding",
     "demo:synthetic": "node scripts/synthetic-demo.mjs",
     "test:demo": "node scripts/synthetic-demo.mjs --headless"
   },
